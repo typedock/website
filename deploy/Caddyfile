@@ -1,0 +1,29 @@
+# Reverse proxy for TypeDock behind Cloudflare (Full Strict TLS)
+#
+# Place your Cloudflare Origin Certificate & Key at:
+#   /etc/caddy/certs/typedock.com.pem
+#   /etc/caddy/certs/typedock.com.key
+# (Alternatively remove the `tls` line if letting Caddy issue Let's Encrypt certs directly.)
+
+typedock.com {
+    tls /etc/caddy/certs/typedock.com.pem /etc/caddy/certs/typedock.com.key
+
+    encode zstd gzip
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "SAMEORIGIN"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        -Server
+    }
+
+    reverse_proxy 127.0.0.1:8080 {
+        header_up X-Forwarded-Proto https
+    }
+}
+
+www.typedock.com {
+    tls /etc/caddy/certs/typedock.com.pem /etc/caddy/certs/typedock.com.key
+    redir https://typedock.com{uri} permanent
+}

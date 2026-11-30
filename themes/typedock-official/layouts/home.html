@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+{% block title %}Single-Binary Go CMS for Shared Hosting &amp; AI-Built Themes — {{ site.name }}{% endblock %}
+{% block description %}TypeDock is an open-source single-binary Go CMS for agencies and web teams — declarative themes with zero code execution, sandboxed JS plugins, and minimal-maintenance security.{% endblock %}
+{% block content %}
+
+<section class="hero" aria-labelledby="home-title">
+    <div class="hero__copy">
+        <p class="eyebrow"><span></span>{{ theme_setting("hero.status_label", "Open source · v0.1 · Go single binary") }}</p>
+        <h1 id="home-title">{{ theme_setting("hero.headline", "Simple as WP. Built for the AI era.") }}</h1>
+        <p class="hero__lede">{{ theme_setting("hero.lede", "Minimal attack surface for the AI threat era. Declarative contract for AI-built themes.") }}</p>
+        <p class="hero__text">
+            A single static Go binary with zero PHP runtime chaos. Themes are declarative Pongo2 and CSS with zero code execution.
+            Plugins run inside a sandboxed JS runtime. Built for agencies and web teams shipping client sites that coding agents can extend safely — and clients can run on $5 hosting or Docker.
+        </p>
+        <div class="hero__actions">
+            <a class="button button--primary" href="{{ theme_setting('links.github_url', 'https://github.com/typedock/typedock') }}">View on GitHub</a>
+            <a class="button button--secondary" href="{{ url(theme_setting('links.docs_url', '/docs')) }}">Read the Docs</a>
+        </div>
+    </div>
+
+    <div class="product-frame" aria-label="TypeDock Go admin interface">
+        <div class="browser-bar">
+            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span>admin.typedock.local</span>
+            <strong>Go v0.1 · Security baseline</strong>
+        </div>
+        <img src="{{ asset('img/admin-screenshot.png') }}" alt="TypeDock Go admin dashboard screenshot" loading="eager">
+    </div>
+</section>
+
+<section class="cred-strip" aria-label="Technical highlights">
+    <span>Pure Go (Single Binary)</span>
+    <span>Apache 2.0</span>
+    <span>SQLite · MySQL · PostgreSQL · libSQL</span>
+    <span>Sandboxed JS Plugins</span>
+    <span><strong>$5 Shared Hosting or Docker</strong></span>
+</section>
+
+<section class="section split" id="why-typedock">
+    <div>
+        <p class="section-kicker">Why TypeDock</p>
+        <h2>A schema where WordPress had a free-for-all.</h2>
+        <p>
+            WordPress themes ran unrestricted PHP and plugins could hook anywhere —
+            leaving agencies stuck patching vulnerabilities every week while automated
+            AI scanners probe every endpoint. TypeDock replaces that runtime sprawl with
+            a single static Go binary, declarative themes your coding agent can write
+            against cleanly, and a structured admin clients already know how to use.
+        </p>
+    </div>
+    <div class="comparison">
+        <div>
+            <span>Themes</span>
+            <strong>Pongo2 templates &amp; CSS only — zero code execution, typed by theme.json for AI</strong>
+        </div>
+        <div>
+            <span>Plugins</span>
+            <strong>Sandboxed JS plugins (goja) with strict timeouts, manifest capabilities &amp; iframe-isolated admin UI</strong>
+        </div>
+        <div>
+            <span>Content</span>
+            <strong>Tiptap 3 JSON AST — safe server-side HTML + automatic .md output</strong>
+        </div>
+        <div>
+            <span>Deploy</span>
+            <strong>Single static binary on $5 shared hosting (FastCGI) or zero-touch Docker</strong>
+        </div>
+    </div>
+</section>
+
+<section class="section dark-band" id="capabilities">
+    <div class="section-head">
+        <p class="section-kicker">Core capabilities</p>
+        <h2>Minimal attack surface. Visible edges.</h2>
+    </div>
+    <div class="feature-grid">
+        <article>
+            <span>&#123;content&#125;</span>
+            <h3>Content model</h3>
+            <p>Pages, posts, revisions, scheduling, media, SEO, search, menus, slots, and author profiles — compiled into one native binary.</p>
+        </article>
+        <article>
+            <span>&#123;editor&#125;</span>
+            <h3>Structured block editor</h3>
+            <p>Tiptap 3 stores a clean JSON AST. Server-side rendering emits sanitized HTML and automatic <code>.md</code> endpoints — never pasted raw HTML.</p>
+        </article>
+        <article>
+            <span>&#123;auth&#125;</span>
+            <h3>Auth and RBAC</h3>
+            <p>Sessions, scoped API keys, TOTP 2FA, brute-force lockout, roles, and named permissions built directly into core.</p>
+        </article>
+        <article id="plugins">
+            <span>&#123;plugin&#125;</span>
+            <h3>Sandboxed JS plugins</h3>
+            <p>Drop-in JS plugins execute in an isolated <code>goja</code> sandbox with strict timeouts, <code>provides</code> conflict checks, and iframe-isolated admin UI — alongside native Go core modules.</p>
+        </article>
+        <article id="themes">
+            <span>&#123;theme&#125;</span>
+            <h3>Declarative theme boundary</h3>
+            <p>Zero server-side code execution. Themes render through Pongo2, <code>theme.json</code> tokens (<code>--td-*</code>), slots, and components — safe for AI agents to craft from scratch.</p>
+        </article>
+        <article>
+            <span>&#123;source&#125;</span>
+            <h3>External sources</h3>
+            <p>Read-only integration for GitHub Docs, GitHub Issues, Contentful, and generic JSON APIs with built-in TTL caching.</p>
+        </article>
+    </div>
+</section>
+
+<section class="section quickstart" id="deploy">
+    <div>
+        <p class="section-kicker">Shared-hosting friendly</p>
+        <h2>$5 shared hosting. Or Docker.</h2>
+        <p>
+            Zero runtime dependencies on the target host — no PHP version drift, no Node
+            build step, no Composer. Ship the same static Go binary to Linux or FreeBSD
+            Apache FastCGI shared hosting, or boot a container in one command with
+            environment-driven headless bootstrap.
+        </p>
+        <p>
+            <a class="code-band__cta" href="{{ url('/docs/getting-started/deployment') }}">Read the Deployment Guide &rarr;</a>
+        </p>
+    </div>
+    <div class="quickstart-right">
+        <div class="steps">
+            <article>
+                <span>01</span>
+                <strong>Upload</strong>
+                <p>Extract the FastCGI archive (Linux or FreeBSD) into your webroot and set <code>app.fcgi</code> executable.</p>
+            </article>
+            <article>
+                <span>02</span>
+                <strong>Configure</strong>
+                <p>Complete the 3-step browser wizard or provide <code>config.json</code> / environment variables.</p>
+            </article>
+            <article>
+                <span>03</span>
+                <strong>Publish</strong>
+                <p>Create the admin user, activate your custom theme, and hand off editing to your client.</p>
+            </article>
+        </div>
+
+        <div class="docker-card">
+            <div class="docker-card__head">
+                <span class="docker-card__title">Docker — Zero-touch headless bootstrap</span>
+                <button type="button" class="copy-btn" data-copy-target="docker-quickstart-cmd">Copy</button>
+            </div>
+            <pre><code id="docker-quickstart-cmd">docker run -d \
+  --name typedock \
+  -p 8080:8080 \
+  -v typedock_storage:/app/storage \
+  -v typedock_uploads:/app/public/uploads \
+  -e APP_URL=https://example.com \
+  -e TYPEDOCK_SITE_NAME="My Site" \
+  -e TYPEDOCK_ADMIN_EMAIL=admin@example.com \
+  -e TYPEDOCK_ADMIN_PASSWORD=change-me-in-production \
+  ghcr.io/typedock/typedock:latest</code></pre>
+        </div>
+
+        <aside class="db-callout">
+            <strong>Bring your own database.</strong>
+            <p>SQLite (default WAL mode), MySQL, PostgreSQL, or remote libSQL — local or hosted (Turso, Supabase, Neon, PlanetScale, Aiven, Railway). All four drivers ship inside the single Go binary.</p>
+        </aside>
+    </div>
+</section>
+
+<section class="section code-band" id="agent-surface">
+    <div class="code-card">
+        <div class="code-card__title">theme.json</div>
+        <pre><code>{
+  "name": "Client Brand Theme",
+  "version": "1.0.0",
+  "settings": {
+    "colors": {
+      "label": "Colors",
+      "fields": {
+        "accent": {
+          "type": "color",
+          "label": "Accent",
+          "default": "#1be0bb"
+        }
+      }
+    }
+  },
+  "menus": {
+    "header": { "label": "Header Navigation" }
+  },
+  "slots": {
+    "sidebar": {
+      "label": "Sidebar",
+      "context": ["post", "page", "archive"],
+      "defaults": [
+        {
+          "component": "latest_posts",
+          "params": { "count": 5 }
+        }
+      ]
+    }
+  }
+}</code></pre>
+    </div>
+    <div>
+        <p class="section-kicker">AI &amp; developer surface</p>
+        <h2>A surface an agent can write against.</h2>
+        <p>
+            Instead of maintaining fragile child themes from bloated marketplaces, give
+            your AI coding agent an explicit, code-free contract. Every setting field in
+            <code>theme.json</code> automatically emits a <code>--td-*</code> CSS variable,
+            slots keep regions composable from Admin, and drop-in JS plugins stay fenced
+            inside <code>goja</code>.
+        </p>
+        <div class="pill-row">
+            <span>theme.json</span>
+            <span>plugin.json</span>
+            <span>Pongo2</span>
+            <span>Tiptap 3 JSON</span>
+            <span>--td-* tokens</span>
+            <span>goja sandbox</span>
+        </div>
+        <a class="code-band__cta" href="{{ url('/docs/ai/agent-guide') }}">Read the AI Agent Authoring Guide &rarr;</a>
+    </div>
+</section>
+
+<section class="section latest-section" aria-labelledby="latest-title">
+    <div class="section-head">
+        <p class="section-kicker">Project notes</p>
+        <h2 id="latest-title">Latest from the build.</h2>
+    </div>
+    {% if posts %}
+        <div class="post-grid">
+            {% for post in posts %}
+            <article class="post-card">
+                {% if post.thumbnail %}
+                    <a class="post-card__media" href="{{ post.url }}" aria-label="Read {{ post.title }}">
+                        <img src="{{ post.thumbnail }}" alt="{{ post.title }}" loading="lazy">
+                    </a>
+                {% endif %}
+                <p class="card-kicker">Release</p>
+                <h3><a href="{{ post.url }}">{{ post.title }}</a></h3>
+                {% if post.excerpt %}<p>{{ post.excerpt }}</p>{% endif %}
+                {% if post.date %}<time datetime="{{ post.published_at }}">{{ post.date }}</time>{% endif %}
+            </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        {{ slot("home_latest") }}
+    {% endif %}
+</section>
+
+<section class="final-cta" aria-labelledby="final-title">
+    <p class="section-kicker">Open source · v0.1</p>
+    <h2 id="final-title">A CMS an engineer can recommend without inheriting chaos.</h2>
+    <div class="final-cta__actions">
+        <a class="button button--primary" href="{{ theme_setting('links.github_url', 'https://github.com/typedock/typedock') }}">View on GitHub</a>
+        <a class="button button--secondary" href="{{ url('/docs/getting-started/deployment') }}">Get Started</a>
+    </div>
+</section>
+
+{% endblock %}

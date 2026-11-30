@@ -1,0 +1,30 @@
+services:
+  typedock:
+    image: ghcr.io/typedock/typedock:latest
+    container_name: typedock-website
+    restart: unless-stopped
+    ports:
+      - "${TYPEDOCK_PORT:-8080}:8080"
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      APP_URL: ${APP_URL:-http://localhost:8080}
+      DB_DRIVER: ${DB_DRIVER:-sqlite}
+      TYPEDOCK_SITE_NAME: ${TYPEDOCK_SITE_NAME:-TypeDock}
+      TYPEDOCK_SITE_DESCRIPTION: ${TYPEDOCK_SITE_DESCRIPTION:-Single-binary Go CMS for shared hosting and Docker — AI-made declarative themes, sandboxed plugins, and minimal-maintenance security.}
+      TYPEDOCK_SITE_LANGUAGE: ${TYPEDOCK_SITE_LANGUAGE:-en}
+      TYPEDOCK_ADMIN_LOCALE: ${TYPEDOCK_ADMIN_LOCALE:-auto}
+      TYPEDOCK_THEME: typedock-official
+      TYPEDOCK_POSTS_SLUG: blog
+      TYPEDOCK_POSTS_LABEL: Blog
+      TYPEDOCK_ADMIN_NAME: ${TYPEDOCK_ADMIN_NAME:-TypeDock Team}
+      TYPEDOCK_ADMIN_EMAIL: ${TYPEDOCK_ADMIN_EMAIL:-admin@typedock.com}
+      TYPEDOCK_ADMIN_PASSWORD: ${TYPEDOCK_ADMIN_PASSWORD:-change-me-in-production}
+      TYPEDOCK_SEED_DEMO: "false"
+    volumes:
+      - typedock_storage:/app/storage
+      - typedock_uploads:/app/public/uploads
+      - ./themes/typedock-official:/app/themes/typedock-official:ro
+
+volumes:
+  typedock_storage:
+  typedock_uploads:

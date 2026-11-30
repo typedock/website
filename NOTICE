@@ -1,0 +1,14 @@
+TypeDock Website (typedock.com)
+Copyright 2026 Yusuke Kawabata and TypeDock contributors
+
+Source code, Pongo2 theme templates, stylesheets, and deployment scripts in
+this repository are licensed under the Apache License, Version 2.0; see
+LICENSE for the full terms.
+
+Trademark & Brand Notice:
+The "TypeDock" name, the ".}}} TypeDock" logo files
+(themes/typedock-official/assets/img/typedock_logo*.svg, favicon.svg,
+og-image.png), and official project branding are not granted under the
+Apache 2.0 license for confusing or unauthorized commercial impersonation.
+You are welcome to fork and adapt the theme code for your own sites using
+your own branding.

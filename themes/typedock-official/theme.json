@@ -1,0 +1,112 @@
+{
+  "name": "TypeDock Official",
+  "version": "1.0.0",
+  "description": "Official declarative Pongo2 theme for typedock.com — off-white paper, deep black contrast bands, Lexend geometric display typography, and mint green accents.",
+  "author": "TypeDock",
+  "settings": {
+    "colors": {
+      "label": "Brand Colors",
+      "fields": {
+        "accent": {
+          "type": "color",
+          "label": "Accent Color",
+          "default": "#1be0bb",
+          "hint": "Primary mint green accent for buttons, badges, and highlights."
+        },
+        "accent_strong": {
+          "type": "color",
+          "label": "Strong Accent",
+          "default": "#11c7a5",
+          "hint": "Slightly deeper mint green used for kickers and inline text links."
+        }
+      }
+    },
+    "links": {
+      "label": "Primary Links",
+      "fields": {
+        "github_url": {
+          "type": "text",
+          "label": "GitHub Repository URL",
+          "default": "https://github.com/typedock/typedock",
+          "hint": "Target URL for header, hero, and footer GitHub CTAs."
+        },
+        "releases_url": {
+          "type": "text",
+          "label": "GitHub Releases URL",
+          "default": "https://github.com/typedock/typedock/releases",
+          "hint": "Target URL for release downloads."
+        },
+        "docs_url": {
+          "type": "text",
+          "label": "Documentation URL",
+          "default": "/docs",
+          "hint": "Path to the documentation hub."
+        }
+      }
+    },
+    "hero": {
+      "label": "Hero Copy",
+      "fields": {
+        "status_label": {
+          "type": "text",
+          "label": "Top Status Badge",
+          "default": "Open source · v0.1 · Go single binary",
+          "hint": "Eyebrow status badge shown above the hero headline."
+        },
+        "headline": {
+          "type": "text",
+          "label": "Hero Headline",
+          "default": "Simple as WP. Built for the AI era.",
+          "hint": "Primary display headline."
+        },
+        "lede": {
+          "type": "textarea",
+          "label": "Hero Subheadline",
+          "default": "Minimal attack surface for the AI threat era. Declarative contract for AI-built themes.",
+          "hint": "Bold subheadline directly beneath the H1."
+        }
+      }
+    },
+    "advanced": {
+      "label": "Advanced",
+      "fields": {
+        "custom_css": {
+          "type": "textarea",
+          "label": "Custom CSS",
+          "hint": "Optional raw CSS appended after style.css.",
+          "default": ""
+        }
+      }
+    }
+  },
+  "menus": {
+    "header": {
+      "label": "Header Navigation",
+      "description": "Primary navigation links shown in the centered header bar."
+    },
+    "footer": {
+      "label": "Footer Navigation",
+      "description": "Links rendered in the site footer."
+    }
+  },
+  "slots": {
+    "home_latest": {
+      "label": "Home — Project Notes",
+      "context": ["home"],
+      "defaults": [
+        {
+          "component": "latest_posts",
+          "params": {
+            "count": 3,
+            "title": ""
+          }
+        }
+      ]
+    },
+    "footer_extra": {
+      "label": "Footer — Extra",
+      "context": ["all"],
+      "defaults": []
+    }
+  }
+}

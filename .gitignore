@@ -1,0 +1,24 @@
+# Local runtime & data (never commit SQLite DBs, secrets, or built binaries)
+/.runtime/
+/storage/
+/public/uploads/
+/config.json
+/.secrets.json
+/.env
+
+# Internal workspace notes, private ops files, and agent skills
+/files-internal/
+/docs-internal/
+/skills/
+
+# Python
+__pycache__/
+*.pyc
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/

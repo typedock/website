@@ -1,0 +1,23 @@
+<div class="site-header__inner">
+    <a class="brand" href="{{ url('/') }}" aria-label="{{ site.name }} home">
+        <img src="{{ asset('img/typedock_logo.svg') }}" alt="{{ site.name }}">
+    </a>
+
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span class="sr-only">Menu</span>
+        <span></span>
+        <span></span>
+    </button>
+
+    <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        {% for item in menu("header") %}
+            <a href="{{ item.url }}" class="{{ item.css_class }}">{{ item.label }}</a>
+        {% empty %}
+            <a href="{{ url(theme_setting('links.docs_url', '/docs')) }}">Docs</a>
+            <a href="{{ url('/' + site.posts_archive_slug) }}">{{ site.posts_archive_label|default:'Blog' }}</a>
+            <a href="{{ theme_setting('links.releases_url', 'https://github.com/typedock/typedock/releases') }}">Releases</a>
+        {% endfor %}
+    </nav>
+
+    <a class="header-action" href="{{ theme_setting('links.github_url', 'https://github.com/typedock/typedock') }}">View on GitHub</a>
+</div>

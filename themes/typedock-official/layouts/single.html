@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ post.seo_title|default:post.title }} — {{ site.name }}{% endblock %}
+{% block description %}{{ post.meta_description|default:post.excerpt }}{% endblock %}
+{% block content %}
+<article class="content-shell">
+    {% include "../partials/breadcrumb.html" %}
+    <header class="content-header">
+        {% if post.categories %}
+            <p class="section-kicker">{% for c in post.categories %}<a href="{{ c.url }}">{{ c.name }}</a>{% if not forloop.Last %} · {% endif %}{% endfor %}</p>
+        {% else %}
+            <p class="section-kicker">{{ site.posts_archive_label|default:"Blog" }}</p>
+        {% endif %}
+        <h1>{{ post.title }}</h1>
+        <div class="content-meta">
+            {% if post.author_name %}
+                {% if post.author_url %}<a href="{{ post.author_url }}">{{ post.author_name }}</a>{% else %}<span>{{ post.author_name }}</span>{% endif %}
+            {% endif %}
+            {% if post.date %}
+                <time datetime="{{ post.published_at }}">{{ post.date }}</time>
+            {% endif %}
+            {% if post.markdown_url %}
+                <a class="meta-pill" href="{{ post.markdown_url }}" title="View clean Markdown output">.md</a>
+            {% endif %}
+        </div>
+    </header>
+
+    {% if post.thumbnail %}
+    <figure class="content-hero">
+        <img src="{{ post.thumbnail }}" alt="{{ post.title }}">
+    </figure>
+    {% endif %}
+
+    <div class="entry-content">
+        {{ post.rendered_body|safe }}
+    </div>
+
+    {% if post.tags %}
+    <nav class="tag-list" aria-label="Tags">
+        {% for t in post.tags %}
+            <a href="{{ t.url }}">#{{ t.name }}</a>
+        {% endfor %}
+    </nav>
+    {% endif %}
+</article>
+{% endblock %}

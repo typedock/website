@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ page.title }} — {{ source.Name|default:"Docs" }} — {{ site.name }}{% endblock %}
+{% block description %}{{ page.excerpt|default:site.description }}{% endblock %}
+{% block content %}
+<div class="docs-shell">
+    {% include "../partials/docs-sidebar.html" %}
+    <article class="docs-article">
+        {% include "../partials/breadcrumb.html" %}
+        <header class="content-header">
+            <p class="section-kicker">{{ source.Name|default:"Documentation" }}</p>
+            <h1>{{ page.title }}</h1>
+            <div class="content-meta">
+                <a href="{{ url('/sources/' + source.Slug) }}">&larr; Back to {{ source.Name }}</a>
+                {% if page.external_url %}
+                    <a class="meta-pill" href="{{ page.external_url }}" target="_blank" rel="noopener noreferrer">GitHub Source</a>
+                {% endif %}
+            </div>
+        </header>
+
+        <div class="entry-content">
+            {{ page.rendered_body|safe }}
+        </div>
+
+        {% if page.external_url %}
+        <footer class="docs-meta-footer">
+            <span>Rendered live via TypeDock External Source (<code>github_docs</code>)</span>
+            <a href="{{ page.external_url }}" target="_blank" rel="noopener noreferrer">View on GitHub &rarr;</a>
+        </footer>
+        {% endif %}
+    </article>
+</div>
+{% endblock %}
