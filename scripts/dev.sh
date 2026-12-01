@@ -18,7 +18,7 @@ mkdir -p "${RUNTIME_DIR}/storage/backups" \
 if [[ ! -x "${RUNTIME_DIR}/typedock" ]]; then
   if [[ -d "${TYPEDOCK_GO_DIR}" ]]; then
     echo "Building TypeDock Go binary from ${TYPEDOCK_GO_DIR}..."
-    (cd "${TYPEDOCK_GO_DIR}" && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X github.com/typedock/typedock/internal/core.Version=v0.1.0" -o "${RUNTIME_DIR}/typedock" .)
+    (cd "${TYPEDOCK_GO_DIR}" && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X github.com/typedock/typedock/internal/core.Version=v0.2.0" -o "${RUNTIME_DIR}/typedock" .)
   else
     echo "Error: ${RUNTIME_DIR}/typedock not found and TYPEDOCK_GO_DIR (${TYPEDOCK_GO_DIR}) does not exist." >&2
     echo "Download a release binary from https://github.com/typedock/typedock/releases into ${RUNTIME_DIR}/typedock or set TYPEDOCK_GO_DIR." >&2

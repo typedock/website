@@ -50,7 +50,7 @@
         "status_label": {
           "type": "text",
           "label": "Top Status Badge",
-          "default": "Open source · v0.1 · Go single binary",
+          "default": "Open source · v0.2 · Go single binary",
           "hint": "Eyebrow status badge shown above the hero headline."
         },
         "headline": {

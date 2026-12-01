@@ -170,7 +170,7 @@ def sync_docs(db_path: Path, repo: str = "typedock/typedock", branch: str = "mai
             slug="docs",
             title="Documentation",
             body_markdown=DOCS_INDEX_BODY,
-            excerpt="Official guides for deploying, securing, theming, and extending TypeDock (Go v0.1).",
+            excerpt="Official guides for deploying, securing, theming, and extending TypeDock (Go v0.2).",
             parent_id=None,
             author_id=author_id,
         )

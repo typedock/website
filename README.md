@@ -1,6 +1,6 @@
 # typedock.com (`typedock/website`)
 
-Official website for **[TypeDock](https://github.com/typedock/typedock)** (`v0.1.0`, pure Go single-binary CMS), dogfooded directly on Go TypeDock using the declarative Pongo2 theme [`themes/typedock-official/`](themes/typedock-official/).
+Official website for **[TypeDock](https://github.com/typedock/typedock)** (`v0.2.0`, pure Go single-binary CMS), dogfooded directly on Go TypeDock using the declarative Pongo2 theme [`themes/typedock-official/`](themes/typedock-official/).
 
 ## Architecture
 
