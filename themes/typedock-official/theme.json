@@ -1,8 +1,11 @@
 {
   "name": "TypeDock Official",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Official declarative Pongo2 theme for typedock.com — off-white paper, deep black contrast bands, Lexend geometric display typography, and mint green accents.",
   "author": "TypeDock",
+  "templates": {
+    "page-docs": "Documentation"
+  },
   "settings": {
     "colors": {
       "label": "Brand Colors",

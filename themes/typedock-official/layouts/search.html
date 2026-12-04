@@ -6,22 +6,44 @@
     <header class="content-header">
         <p class="section-kicker">Search</p>
         <h1>{% if query %}Results for &ldquo;{{ query }}&rdquo;{% else %}Search {{ site.name }}{% endif %}</h1>
-        {% if query %}<p>{{ total_items }} matching post{% if total_items != 1 %}s{% endif %}.</p>{% endif %}
+        {% if query %}<p>{{ total_items }} matching result{% if total_items != 1 %}s{% endif %}.</p>{% endif %}
     </header>
 
-    <form class="search-form" action="{{ url('/search') }}" method="get">
-        <input type="search" name="q" value="{{ query }}" placeholder="Search articles..." aria-label="Search articles">
+    <form class="search-form" action="{{ url('/search') }}" method="get" role="search">
+        <input type="search" name="q" value="{{ query }}" placeholder="Search docs and articles..." aria-label="Search docs and articles">
+        {% if search_type and search_type != "all" %}<input type="hidden" name="type" value="{{ search_type }}">{% endif %}
         <button type="submit" class="button button--primary">Search</button>
     </form>
+
+    {% if query %}
+    <nav class="search-type-tabs" aria-label="Filter search results">
+        <a href="{{ url('/search?q=' + query_escaped) }}" class="search-type-tab{% if not search_type or search_type == 'all' %} is-active{% endif %}">All</a>
+        <a href="{{ url('/search?q=' + query_escaped + '&type=page') }}" class="search-type-tab{% if search_type == 'page' %} is-active{% endif %}">Docs &amp; Pages</a>
+        <a href="{{ url('/search?q=' + query_escaped + '&type=post') }}" class="search-type-tab{% if search_type == 'post' %} is-active{% endif %}">{{ site.posts_archive_label|default:"Blog" }}</a>
+    </nav>
+    {% endif %}
 
     {% if posts %}
         <div class="post-grid">
             {% for post in posts %}
             <article class="post-card">
-                <p class="card-kicker">{{ site.posts_archive_label|default:"Blog" }}</p>
-                <h2><a href="{{ post.url }}">{{ post.title }}</a></h2>
-                {% if post.excerpt %}<p>{{ post.excerpt }}</p>{% endif %}
-                {% if post.date %}<time datetime="{{ post.published_at }}">{{ post.date }}</time>{% endif %}
+                <p class="card-kicker">
+                    {% if post.post_type == "page" %}
+                        {% if post.slug == "docs" or post.slug|slice:":5" == "docs/" %}Documentation{% else %}Page{% endif %}
+                    {% else %}
+                        {{ site.posts_archive_label|default:"Blog" }}
+                    {% endif %}
+                </p>
+                <h2>
+                    {% if post.post_type == "page" %}<span class="search-result-badge">Page</span>{% endif %}
+                    <a href="{{ post.url }}">{{ post.title }}</a>
+                </h2>
+                {% if post.excerpt %}
+                    <p>{{ post.excerpt }}</p>
+                {% elif post.body_text %}
+                    <p>{{ post.body_text|excerpt:160 }}</p>
+                {% endif %}
+                {% if post.post_type != "page" and post.date %}<time datetime="{{ post.published_at }}">{{ post.date }}</time>{% endif %}
             </article>
             {% endfor %}
         </div>

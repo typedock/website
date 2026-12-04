@@ -12,6 +12,7 @@
         {% empty %}
             <a href="{{ url(theme_setting('links.docs_url', '/docs')) }}">Docs</a>
             <a href="{{ url('/' + site.posts_archive_slug) }}">{{ site.posts_archive_label|default:'Blog' }}</a>
+            <a href="{{ url('/search') }}">Search</a>
             <a href="{{ theme_setting('links.github_url', 'https://github.com/typedock/typedock') }}">GitHub</a>
             <a href="{{ theme_setting('links.releases_url', 'https://github.com/typedock/typedock/releases') }}">Releases</a>
             <a href="{{ url('/feed') }}">RSS</a>

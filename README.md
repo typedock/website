@@ -1,14 +1,14 @@
 # typedock.com (`typedock/website`)
 
-Official website for **[TypeDock](https://github.com/typedock/typedock)** (`v0.2.0`, pure Go single-binary CMS), dogfooded directly on Go TypeDock using the declarative Pongo2 theme [`themes/typedock-official/`](themes/typedock-official/).
+Official website for **[TypeDock](https://github.com/typedock/typedock)** (`v0.2.4`, pure Go single-binary CMS), dogfooded directly on Go TypeDock using the declarative Pongo2 theme [`themes/typedock-official/`](themes/typedock-official/).
 
 ## Architecture
 
-- **Theme**: [`themes/typedock-official/`](themes/typedock-official/) — pure declarative Pongo2 layouts, `theme.json` (`--td-*` CSS custom properties), partials, and static assets. Zero server-side code.
+- **Theme**: [`themes/typedock-official/`](themes/typedock-official/) — pure declarative Pongo2 layouts (including 3-column Knowledge Base [`page-docs.html`](themes/typedock-official/layouts/page-docs.html) with custom template inheritance), `theme.json` (`--td-*` CSS custom properties + `"templates"`), partials, and static assets. Zero server-side code.
 - **Content**:
-  - Blog source: [`content/blog/introducing-typedock-go.md`](content/blog/introducing-typedock-go.md) (seeded into TypeDock as Tiptap 3 JSON AST + Markdown, automatically exposing `/blog/introducing-typedock-go.md`).
-  - Documentation: synced from [`github.com/typedock/typedock`](https://github.com/typedock/typedock/tree/main/docs) (`main` branch, `docs/`, 7 files) into hierarchical `/docs` pages **and** configured as live `github_docs` External Sources under `/sources/docs-*`.
-- **Deployment**: Runs unmodified `ghcr.io/typedock/typedock:latest` (Docker) or the `typedock` / `typedock-fcgi` single static binary.
+  - Blog source: [`content/blog/`](content/blog/) (seeded into TypeDock as Tiptap 3 JSON AST + Markdown, automatically exposing `/blog/<slug>.md`).
+  - Documentation: synced from [`github.com/typedock/typedock`](https://github.com/typedock/typedock/tree/main/docs) (`main` branch, `docs/`, 7 files across 5 sections) into a hierarchical Knowledge Base (`/docs`, `/docs/<section>`, `/docs/<section>/<slug>`) powered by `page-docs.html`, `page_tree`, `child_pages`, `toc`, and static page `/search?type=page` — **plus** live `github_docs` External Sources under `/sources/docs-*`.
+- **Deployment**: Runs unmodified `ghcr.io/typedock/typedock:latest` (Docker) or the `typedock` / `typedock-fcgi` single static binary (Standalone HTTP, FastCGI, Standard CGI, or LiteSpeed).
 
 ## Quick Start (Local Development)
 
@@ -18,11 +18,12 @@ Requires Go (to build from sibling `../typedock-go`, or place a release binary a
 ./scripts/dev.sh
 ```
 
-This builds/links the Go TypeDock runtime under `.runtime/` (gitignored), runs migrations, creates the dev admin account, configures options/menus/External Sources, syncs all 7 docs from `typedock/typedock`, publishes the launch blog post, and serves the site at `http://127.0.0.1:8080`.
+This builds/links the Go TypeDock runtime under `.runtime/` (gitignored), runs migrations, creates the dev admin account, configures options/menus/External Sources, syncs all 7 docs + 5 section hubs from `typedock/typedock`, publishes the blog posts, and serves the site at `http://127.0.0.1:8080`.
 
 - Site: `http://127.0.0.1:8080/`
-- Docs: `http://127.0.0.1:8080/docs`
-- Blog: `http://127.0.0.1:8080/blog` (and raw Markdown at `/blog/introducing-typedock-go.md`)
+- Docs (Knowledge Base): `http://127.0.0.1:8080/docs`
+- Search (Docs & Blog): `http://127.0.0.1:8080/search`
+- Blog: `http://127.0.0.1:8080/blog` (and raw Markdown at `/blog/<slug>.md`)
 - External Sources (live GitHub Docs): `/sources/docs-getting-started`, `/sources/docs-architecture`, `/sources/docs-themes`, `/sources/docs-plugins`, `/sources/docs-ai`
 - Admin UI: `http://127.0.0.1:8080/admin` (dev defaults: `admin@typedock.com` / `typedock-dev-admin`)
 
@@ -44,10 +45,21 @@ Reference templates are provided in [`deploy/`](deploy/):
 4. **Reverse proxy with Caddy (Cloudflare Full Strict TLS)**:
    - Install your Cloudflare Origin Certificate under `/etc/caddy/certs/` and deploy [`deploy/Caddyfile`](deploy/Caddyfile) to `/etc/caddy/Caddyfile`.
    - Optionally protect `typedock.com/admin/*` with Cloudflare Zero Trust Access.
-5. **Seed site config, docs, and launch article**:
+5. **Seed site config, docs, and blog articles**:
    ```bash
    sudo -u typedock python3 scripts/seed-site.py --db /opt/typedock/storage/cms.db
    ```
+
+### Upgrading TypeDock on VPS (`v0.2.3+`)
+
+Because `deploy/typedock.service` enforces `ProtectSystem=strict`, the web process cannot overwrite `/opt/typedock/typedock` at runtime. From `v0.2.3` onward, upgrade safely over SSH using the built-in SHA-256 verified CLI updater:
+
+```bash
+sudo systemctl stop typedock
+sudo -u typedock /opt/typedock/typedock -root /opt/typedock -cli update
+sudo -u typedock /opt/typedock/typedock -root /opt/typedock -cli migrate
+sudo systemctl start typedock
+```
 
 ## Quick Start (Docker Compose)
 
@@ -59,22 +71,28 @@ Reference templates are provided in [`deploy/`](deploy/):
    ```bash
    docker compose up -d
    ```
-3. Seed menus, External Sources, documentation pages, and the launch post against the container's SQLite database (or configure via Admin UI):
+3. Seed menus, External Sources, documentation pages, and blog posts against the container's SQLite database (or configure via Admin UI):
    ```bash
    python3 scripts/seed-site.py --db /path/to/storage/cms.db
    ```
 
-## Syncing Documentation from `typedock/typedock`
+## Syncing Documentation & Blog Posts
 
 Whenever docs change on `typedock/typedock` (`main` branch):
 
 ```bash
-python3 scripts/sync-docs.py --db /opt/typedock/storage/cms.db
+sudo -u typedock python3 scripts/sync-docs.py --db /opt/typedock/storage/cms.db
+```
+
+To sync only new/updated blog posts from `content/blog/` without overwriting Admin UI options or menus:
+
+```bash
+sudo -u typedock python3 scripts/seed-site.py --db /opt/typedock/storage/cms.db --blog-only
 ```
 
 Set `GITHUB_TOKEN` in your environment to avoid GitHub's unauthenticated rate limits.
 
-> **Note on `github_docs` External Sources**: TypeDock `v0.1.0`'s `github_docs` provider lists flat `.md` files in a single directory and mounts under `/sources/{slug}/{item}`. Because `typedock/typedock/docs/` is organized into 5 nested subdirectories (`getting-started`, `architecture`, `themes`, `plugins`, `ai`), `seed-site.py` configures one live `github_docs` External Source per subdirectory (`/sources/docs-*`) **and** syncs all 7 files into clean hierarchical `/docs/<section>/<slug>` pages with unified sidebar navigation.
+> **Note on `/docs` vs `/sources/docs-*`**: `/docs` uses TypeDock's native Knowledge Base (`page-docs.html` custom template, `page_tree`, `child_pages`, `toc`, and `/search?type=page`) populated from `typedock/typedock/docs/` via `sync-docs.py`. Live `github_docs` External Sources are also mounted per subdirectory under `/sources/docs-*`.
 
 ## SEO & Machine-Readable Endpoints
 

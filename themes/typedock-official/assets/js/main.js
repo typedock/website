@@ -32,6 +32,66 @@
     }
   })
 
+  // Fallback client-side TOC for Markdown-synced docs pages when server-side {{ component("toc") }} has no Tiptap JSON headings
+  const tocAside = document.querySelector('.docs-toc')
+  if (tocAside && !tocAside.querySelector('.td-c-toc')) {
+    const headings = Array.from(document.querySelectorAll('.docs-article .entry-content h2, .docs-article .entry-content h3'))
+    if (headings.length > 0) {
+      const seenIds = new Set()
+      const slugify = (text) => {
+        const base = text
+          .toLowerCase()
+          .trim()
+          .replace(/[^a-z0-9\s-]/g, '')
+          .replace(/\s+/g, '-')
+          .replace(/-+/g, '-')
+          .replace(/^-|-$/g, '') || 'section'
+        let candidate = base
+        let n = 2
+        while (seenIds.has(candidate) || document.getElementById(candidate)) {
+          candidate = `${base}-${n++}`
+        }
+        seenIds.add(candidate)
+        return candidate
+      }
+
+      const nav = document.createElement('nav')
+      nav.className = 'td-c-toc'
+      nav.setAttribute('aria-label', 'On this page')
+
+      const title = document.createElement('p')
+      title.className = 'td-c-toc-title'
+      title.textContent = 'On this page'
+      nav.appendChild(title)
+
+      const list = document.createElement('ol')
+      list.className = 'td-c-toc-list'
+
+      headings.forEach((h) => {
+        const label = (h.textContent || '').trim()
+        if (!label) return
+        if (!h.id) {
+          h.id = slugify(label)
+        } else {
+          seenIds.add(h.id)
+        }
+        const level = h.tagName === 'H3' ? 3 : 2
+        const li = document.createElement('li')
+        li.className = `td-c-toc-item td-c-toc-level-${level}`
+        const link = document.createElement('a')
+        link.href = `#${h.id}`
+        link.textContent = label
+        li.appendChild(link)
+        list.appendChild(li)
+      })
+
+      if (list.children.length > 0) {
+        nav.appendChild(list)
+        tocAside.appendChild(nav)
+      }
+    }
+  }
+
   // Copy helper
   const bindCopy = (btn, getText) => {
     btn.addEventListener('click', async () => {

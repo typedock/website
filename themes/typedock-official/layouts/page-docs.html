@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ page.seo_title|default:page.title }} — {{ site.name }}{% endblock %}
+{% block description %}{% if seo and seo.Description %}{{ seo.Description }}{% else %}{{ page.meta_description|default:page.excerpt }}{% endif %}{% endblock %}
+{% block content %}
+<div class="docs-shell docs-shell--kb">
+    <aside class="docs-sidebar" aria-label="Documentation navigation">
+        <div class="docs-sidebar__search">
+            {{ component("search_form") }}
+        </div>
+        {{ component("page_tree") }}
+    </aside>
+
+    <article class="docs-article">
+        {% include "../partials/breadcrumb.html" %}
+        <header class="content-header">
+            <p class="section-kicker">Documentation</p>
+            <h1>{{ page.title }}</h1>
+            {% if page.excerpt %}<p>{{ page.excerpt }}</p>{% endif %}
+        </header>
+
+        <div class="entry-content">
+            {{ page.rendered_body|safe }}
+        </div>
+
+        {{ component("child_pages") }}
+
+        {% if page.slug == "docs" or page.slug|slice:":5" == "docs/" %}
+        <footer class="docs-meta-footer">
+            <span>Synced from <code>typedock/typedock</code> (<code>main</code> branch, <code>docs/</code>)</span>
+            {% if page.slug == "docs" %}
+                <a href="https://github.com/typedock/typedock/tree/main/docs" target="_blank" rel="noopener noreferrer">Browse docs on GitHub &rarr;</a>
+            {% elif page.slug == "docs/getting-started" or page.slug == "docs/architecture" or page.slug == "docs/themes" or page.slug == "docs/plugins" or page.slug == "docs/ai" %}
+                <a href="https://github.com/typedock/typedock/tree/main/{{ page.slug }}" target="_blank" rel="noopener noreferrer">Browse section on GitHub &rarr;</a>
+            {% else %}
+                <a href="https://github.com/typedock/typedock/blob/main/{{ page.slug }}.md" target="_blank" rel="noopener noreferrer">View source on GitHub &rarr;</a>
+            {% endif %}
+        </footer>
+        {% endif %}
+    </article>
+
+    <aside class="docs-toc" aria-label="On this page">
+        {{ component("toc") }}
+    </aside>
+</div>
+{% endblock %}

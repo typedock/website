@@ -1,76 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ page.seo_title|default:page.title }} — {{ site.name }}{% endblock %}
-{% block description %}{{ page.meta_description|default:page.excerpt }}{% endblock %}
+{% block description %}{% if seo and seo.Description %}{{ seo.Description }}{% else %}{{ page.meta_description|default:page.excerpt }}{% endif %}{% endblock %}
 {% block content %}
-{% if page.slug == "docs" or page.slug|slice:":5" == "docs/" %}
-<div class="docs-shell">
-    {% include "../partials/docs-sidebar.html" %}
-    <article class="docs-article">
-        {% include "../partials/breadcrumb.html" %}
-        <header class="content-header">
-            <p class="section-kicker">Documentation</p>
-            <h1>{{ page.title }}</h1>
-            {% if page.excerpt %}<p>{{ page.excerpt }}</p>{% endif %}
-        </header>
-
-        {% if page.slug == "docs" %}
-            <div class="entry-content">
-                {{ page.rendered_body|safe }}
-            </div>
-            <div class="docs-cards">
-                <a class="docs-card" href="{{ url('/docs/getting-started/deployment') }}">
-                    <p class="docs-card__kicker">Getting Started</p>
-                    <h2>Deployment</h2>
-                    <p>Zero-touch Docker, standalone HTTP binary, and Apache FastCGI for Linux &amp; FreeBSD shared hosting.</p>
-                </a>
-                <a class="docs-card" href="{{ url('/docs/getting-started/configuration') }}">
-                    <p class="docs-card__kicker">Getting Started</p>
-                    <h2>Configuration &amp; Env Vars</h2>
-                    <p><code>config.json</code>, environment variable precedence, headless bootstrap, and SQLite/MySQL/Postgres/libSQL setup.</p>
-                </a>
-                <a class="docs-card" href="{{ url('/docs/architecture/security') }}">
-                    <p class="docs-card__kicker">Architecture</p>
-                    <h2>Security Architecture</h2>
-                    <p>Minimal attack surface by design: static Go binary, code-free declarative themes, <code>goja</code> plugin sandbox, and structured AST.</p>
-                </a>
-                <a class="docs-card" href="{{ url('/docs/themes/guide') }}">
-                    <p class="docs-card__kicker">Themes</p>
-                    <h2>Theme Development Guide</h2>
-                    <p><code>theme.json</code> schema, Pongo2 layouts, composable slots, and automatic <code>--td-*</code> CSS custom properties.</p>
-                </a>
-                <a class="docs-card" href="{{ url('/docs/plugins/guide') }}">
-                    <p class="docs-card__kicker">Plugins</p>
-                    <h2>Plugin Development Guide</h2>
-                    <p>Native Go core modules vs drop-in <code>goja</code> JS plugins, the <code>ctx.*</code> host API, and <code>provides</code> capability contracts.</p>
-                </a>
-                <a class="docs-card" href="{{ url('/docs/plugins/mail-provider') }}">
-                    <p class="docs-card__kicker">Plugins</p>
-                    <h2>Mail Provider Specification</h2>
-                    <p>Implement <code>provides: ["mail"]</code> for Brevo, Resend, Postmark, SendGrid, or Mailjet without recompiling Go.</p>
-                </a>
-                <a class="docs-card" href="{{ url('/docs/ai/agent-guide') }}">
-                    <p class="docs-card__kicker">AI Agent Guide</p>
-                    <h2>AI Agent Authoring Guide</h2>
-                    <p>Explicit contract and guardrails for AI coding agents building custom client themes and sandboxed plugins.</p>
-                </a>
-            </div>
-        {% else %}
-            <div class="entry-content">
-                {{ page.rendered_body|safe }}
-            </div>
-        {% endif %}
-
-        <footer class="docs-meta-footer">
-            <span>Synced from <code>typedock/typedock</code> (<code>main</code> branch, <code>docs/</code>)</span>
-            {% if page.slug == "docs" %}
-                <a href="https://github.com/typedock/typedock/tree/main/docs" target="_blank" rel="noopener noreferrer">Browse docs on GitHub &rarr;</a>
-            {% else %}
-                <a href="https://github.com/typedock/typedock/blob/main/{{ page.slug }}.md" target="_blank" rel="noopener noreferrer">View source on GitHub &rarr;</a>
-            {% endif %}
-        </footer>
-    </article>
-</div>
-{% else %}
 <article class="content-shell">
     {% include "../partials/breadcrumb.html" %}
     <header class="content-header">
@@ -81,5 +12,4 @@
         {{ page.rendered_body|safe }}
     </div>
 </article>
-{% endif %}
 {% endblock %}

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Single-Binary Go CMS for Shared Hosting &amp; AI-Built Themes — {{ site.name }}{% endblock %}
-{% block description %}TypeDock is an open-source single-binary Go CMS for agencies and web teams — declarative themes with zero code execution, sandboxed JS plugins, and minimal-maintenance security.{% endblock %}
+{% block description %}TypeDock is an open-source single-binary Go CMS for agencies and web teams — declarative themes with zero code execution, sandboxed JS plugins, built-in knowledge base, and zero-config self-updates.{% endblock %}
 {% block content %}
 
 <section class="hero" aria-labelledby="home-title">
@@ -9,8 +9,8 @@
         <h1 id="home-title">{{ theme_setting("hero.headline", "Simple as WP. Built for the AI era.") }}</h1>
         <p class="hero__lede">{{ theme_setting("hero.lede", "Minimal attack surface for the AI threat era. Declarative contract for AI-built themes.") }}</p>
         <p class="hero__text">
-            A single static Go binary with zero PHP runtime chaos. Themes are declarative Pongo2 and CSS with zero code execution.
-            Plugins run inside a sandboxed JS runtime. Built for agencies and web teams shipping client sites that coding agents can extend safely — and clients can run on $5 hosting or Docker.
+            A single static Go binary with zero PHP runtime chaos and SHA-256 verified self-updates. Themes are declarative Pongo2 and CSS with zero code execution.
+            Plugins run inside a sandboxed JS runtime. Built for agencies and web teams shipping client sites and knowledge bases that coding agents can extend safely — and clients can run on $5 shared hosting or Docker.
         </p>
         <div class="hero__actions">
             <a class="button button--primary" href="{{ theme_setting('links.github_url', 'https://github.com/typedock/typedock') }}">View on GitHub</a>
@@ -32,8 +32,8 @@
     <span>Pure Go (Single Binary)</span>
     <span>Apache 2.0</span>
     <span>SQLite · MySQL · PostgreSQL · libSQL</span>
-    <span>Sandboxed JS Plugins</span>
-    <span><strong>$5 Shared Hosting or Docker</strong></span>
+    <span>Zero-Config Self-Update</span>
+    <span><strong>$5 Shared Hosting (FastCGI / CGI) or Docker</strong></span>
 </section>
 
 <section class="section split" id="why-typedock">
@@ -44,14 +44,15 @@
             WordPress themes ran unrestricted PHP and plugins could hook anywhere —
             leaving agencies stuck patching vulnerabilities every week while automated
             AI scanners probe every endpoint. TypeDock replaces that runtime sprawl with
-            a single static Go binary, declarative themes your coding agent can write
-            against cleanly, and a structured admin clients already know how to use.
+            a single static Go binary, SHA-256 verified self-updates, declarative themes
+            your coding agent can write against cleanly, and a structured admin clients
+            already know how to use.
         </p>
     </div>
     <div class="comparison">
         <div>
             <span>Themes</span>
-            <strong>Pongo2 templates &amp; CSS only — zero code execution, typed by theme.json for AI</strong>
+            <strong>Pongo2 templates &amp; CSS only — zero code execution, custom page/post templates, typed by theme.json for AI</strong>
         </div>
         <div>
             <span>Plugins</span>
@@ -59,11 +60,11 @@
         </div>
         <div>
             <span>Content</span>
-            <strong>Tiptap 3 JSON AST — safe server-side HTML + automatic .md output</strong>
+            <strong>Tiptap 3 JSON AST with tables &amp; FAQ accordions — safe server-side HTML + automatic .md output</strong>
         </div>
         <div>
             <span>Deploy</span>
-            <strong>Single static binary on $5 shared hosting (FastCGI) or zero-touch Docker</strong>
+            <strong>Single static binary on $5 shared hosting (FastCGI, CGI, LiteSpeed) or zero-touch Docker, with atomic self-updates</strong>
         </div>
     </div>
 </section>
@@ -76,33 +77,33 @@
     <div class="feature-grid">
         <article>
             <span>&#123;content&#125;</span>
-            <h3>Content model</h3>
-            <p>Pages, posts, revisions, scheduling, media, SEO, search, menus, slots, and author profiles — compiled into one native binary.</p>
+            <h3>Content &amp; knowledge base</h3>
+            <p>Pages, posts, hierarchical docs (<code>page_tree</code>, <code>child_pages</code>, <code>toc</code>, and static page search), revisions, scheduling, SEO, menus, and slots — compiled into one native binary.</p>
         </article>
         <article>
             <span>&#123;editor&#125;</span>
             <h3>Structured block editor</h3>
-            <p>Tiptap 3 stores a clean JSON AST. Server-side rendering emits sanitized HTML and automatic <code>.md</code> endpoints — never pasted raw HTML.</p>
+            <p>Tiptap 3 stores a clean JSON AST with tables, FAQ accordions (<code>&lt;details&gt;</code>), and component blocks. Server-side rendering emits sanitized HTML and automatic <code>.md</code> endpoints.</p>
         </article>
         <article>
-            <span>&#123;auth&#125;</span>
-            <h3>Auth and RBAC</h3>
-            <p>Sessions, scoped API keys, TOTP 2FA, brute-force lockout, roles, and named permissions built directly into core.</p>
+            <span>&#123;ops&#125;</span>
+            <h3>Auth, RBAC &amp; self-update</h3>
+            <p>Sessions, scoped API keys, TOTP 2FA, brute-force lockout, RBAC, and zero-config GitHub Releases self-updates with SHA-256 verification and atomic rollback.</p>
         </article>
         <article id="plugins">
             <span>&#123;plugin&#125;</span>
             <h3>Sandboxed JS plugins</h3>
-            <p>Drop-in JS plugins execute in an isolated <code>goja</code> sandbox with strict timeouts, <code>provides</code> conflict checks, and iframe-isolated admin UI — alongside native Go core modules.</p>
+            <p>Drop-in JS plugins execute in an isolated <code>goja</code> sandbox with strict timeouts, <code>provides</code> conflict checks, safe Markdown rendering, and iframe-isolated admin UI.</p>
         </article>
         <article id="themes">
             <span>&#123;theme&#125;</span>
             <h3>Declarative theme boundary</h3>
-            <p>Zero server-side code execution. Themes render through Pongo2, <code>theme.json</code> tokens (<code>--td-*</code>), slots, and components — safe for AI agents to craft from scratch.</p>
+            <p>Zero server-side code execution. Pongo2 layouts, custom page/post templates with parent inheritance, <code>theme.json</code> tokens (<code>--td-*</code>), automatic asset cache-busting, and slots.</p>
         </article>
         <article>
             <span>&#123;source&#125;</span>
-            <h3>External sources</h3>
-            <p>Read-only integration for GitHub Docs, GitHub Issues, Contentful, and generic JSON APIs with built-in TTL caching.</p>
+            <h3>External sources &amp; cache</h3>
+            <p>Built-in 2-tier HTTP cache (<code>ETag</code>, <code>304</code>, <code>Stale-If-Error</code>) powering GitHub Docs, GitHub Issues, RSS/Atom, YouTube, Contentful, and JSON APIs.</p>
         </article>
     </div>
 </section>
@@ -114,8 +115,8 @@
         <p>
             Zero runtime dependencies on the target host — no PHP version drift, no Node
             build step, no Composer. Ship the same static Go binary to Linux or FreeBSD
-            Apache FastCGI shared hosting, or boot a container in one command with
-            environment-driven headless bootstrap.
+            shared hosting over FastCGI, standard CGI, or LiteSpeed, or boot a container
+            in one command with environment-driven headless bootstrap.
         </p>
         <p>
             <a class="code-band__cta" href="{{ url('/docs/getting-started/deployment') }}">Read the Deployment Guide &rarr;</a>
@@ -126,7 +127,7 @@
             <article>
                 <span>01</span>
                 <strong>Upload</strong>
-                <p>Extract the FastCGI archive (Linux or FreeBSD) into your webroot and set <code>app.fcgi</code> executable.</p>
+                <p>Extract the FastCGI / CGI archive (Linux or FreeBSD) into your webroot and set <code>app.fcgi</code> (or <code>app.cgi</code>) executable.</p>
             </article>
             <article>
                 <span>02</span>
@@ -136,7 +137,7 @@
             <article>
                 <span>03</span>
                 <strong>Publish</strong>
-                <p>Create the admin user, activate your custom theme, and hand off editing to your client.</p>
+                <p>Create the admin user, activate your custom theme, and keep current with SHA-256 verified self-updates.</p>
             </article>
         </div>
 
@@ -159,7 +160,7 @@
 
         <aside class="db-callout">
             <strong>Bring your own database.</strong>
-            <p>SQLite (default WAL mode), MySQL, PostgreSQL, or remote libSQL — local or hosted (Turso, Supabase, Neon, PlanetScale, Aiven, Railway). All four drivers ship inside the single Go binary.</p>
+            <p>SQLite (default WAL mode), MySQL 8+, PostgreSQL, or remote libSQL over Hrana WebSocket/HTTP — local or hosted (Turso, Bunny Database, Supabase, Neon, PlanetScale, Aiven, Railway). All four drivers ship inside the single Go binary.</p>
         </aside>
     </div>
 </section>
@@ -170,6 +171,9 @@
         <pre><code>{
   "name": "Client Brand Theme",
   "version": "1.0.0",
+  "templates": {
+    "page-docs": "Documentation"
+  },
   "settings": {
     "colors": {
       "label": "Colors",
@@ -190,10 +194,8 @@
       "label": "Sidebar",
       "context": ["post", "page", "archive"],
       "defaults": [
-        {
-          "component": "latest_posts",
-          "params": { "count": 5 }
-        }
+        { "component": "search_form" },
+        { "component": "latest_posts", "params": { "count": 5 } }
       ]
     }
   }
@@ -206,11 +208,12 @@
             Instead of maintaining fragile child themes from bloated marketplaces, give
             your AI coding agent an explicit, code-free contract. Every setting field in
             <code>theme.json</code> automatically emits a <code>--td-*</code> CSS variable,
-            slots keep regions composable from Admin, and drop-in JS plugins stay fenced
-            inside <code>goja</code>.
+            custom page/post templates auto-discover from <code>layouts/</code>, slots keep
+            regions composable from Admin, and drop-in JS plugins stay fenced inside <code>goja</code>.
         </p>
         <div class="pill-row">
             <span>theme.json</span>
+            <span>page-docs.html</span>
             <span>plugin.json</span>
             <span>Pongo2</span>
             <span>Tiptap 3 JSON</span>
@@ -237,7 +240,11 @@
                 {% endif %}
                 <p class="card-kicker">Release</p>
                 <h3><a href="{{ post.url }}">{{ post.title }}</a></h3>
-                {% if post.excerpt %}<p>{{ post.excerpt }}</p>{% endif %}
+                {% if post.excerpt %}
+                    <p>{{ post.excerpt }}</p>
+                {% elif post.body_text %}
+                    <p>{{ post.body_text|excerpt:140 }}</p>
+                {% endif %}
                 {% if post.date %}<time datetime="{{ post.published_at }}">{{ post.date }}</time>{% endif %}
             </article>
             {% endfor %}

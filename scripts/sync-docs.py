@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """
 Sync public documentation from github.com/typedock/typedock (main branch, docs/)
-into TypeDock's hierarchical static pages (/docs and /docs/<section>/<slug>).
+into TypeDock's hierarchical Knowledge Base pages (/docs, /docs/<section>, and
+/docs/<section>/<slug>) using the custom `page-docs` template with automatic
+parent-to-child template inheritance.
 
 Supports fetching directly from GitHub Raw API with automatic fallback to a
 local checkout (e.g. ../typedock-go/docs) for offline development.
@@ -18,24 +20,65 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
+DOCS_SECTIONS = [
+    {
+        "key": "getting-started",
+        "slug": "docs/getting-started",
+        "title": "Getting Started",
+        "excerpt": "Deploy TypeDock via Docker, standalone HTTP binary, or Apache/LiteSpeed FastCGI & CGI on shared hosting, and configure databases and env vars.",
+        "body": "Step-by-step guides for installing, deploying, and configuring TypeDock across Docker, VPS, and shared hosting environments.",
+    },
+    {
+        "key": "architecture",
+        "slug": "docs/architecture",
+        "title": "Architecture",
+        "excerpt": "How TypeDock minimizes attack surface in the AI era: static Go binary, declarative code-free themes, goja JS sandbox, and Tiptap 3 AST.",
+        "body": "Design principles and security boundaries behind TypeDock's single-binary Go runtime.",
+    },
+    {
+        "key": "themes",
+        "slug": "docs/themes",
+        "title": "Themes",
+        "excerpt": "Build declarative Pongo2 themes with theme.json settings, custom page/post templates, automatic --td-* CSS variables, menus, and slots.",
+        "body": "Reference guides for crafting declarative, code-free themes with Pongo2 and theme.json.",
+    },
+    {
+        "key": "plugins",
+        "slug": "docs/plugins",
+        "title": "Plugins",
+        "excerpt": "Understand TypeDock's two-tier plugin architecture: native Go core modules, drop-in goja JS plugins, and provides capability contracts.",
+        "body": "Guides and specifications for extending TypeDock safely with sandboxed JavaScript plugins.",
+    },
+    {
+        "key": "ai",
+        "slug": "docs/ai",
+        "title": "AI Agent Guide",
+        "excerpt": "Explicit contract and hard rules for AI coding agents scaffolding custom TypeDock themes and sandboxed plugins.",
+        "body": "Authoring rules, boundaries, and verification checklists for AI coding agents working on TypeDock sites.",
+    },
+]
+
 DOCS_MANIFEST = [
     {
         "rel_path": "getting-started/deployment.md",
         "slug": "docs/getting-started/deployment",
+        "section_key": "getting-started",
         "section": "Getting Started",
         "title": "Getting Started & Deployment",
-        "excerpt": "Deploy TypeDock via zero-touch Docker, standalone HTTP binary, or Apache FastCGI on Linux and FreeBSD shared hosting.",
+        "excerpt": "Deploy TypeDock via zero-touch Docker, standalone HTTP binary, or FastCGI / standard CGI / LiteSpeed on Linux and FreeBSD shared hosting.",
     },
     {
         "rel_path": "getting-started/configuration.md",
         "slug": "docs/getting-started/configuration",
+        "section_key": "getting-started",
         "section": "Getting Started",
         "title": "Configuration & Environment Variables",
-        "excerpt": "Complete reference for config.json, environment variable precedence, headless bootstrap, and SQLite/MySQL/PostgreSQL/libSQL drivers.",
+        "excerpt": "Complete reference for config.json, environment variable precedence, headless bootstrap, skip_startup_init, and SQLite/MySQL/PostgreSQL/libSQL drivers.",
     },
     {
         "rel_path": "architecture/security.md",
         "slug": "docs/architecture/security",
+        "section_key": "architecture",
         "section": "Architecture",
         "title": "Security Architecture",
         "excerpt": "How TypeDock minimizes attack surface in the AI era: static Go binary, declarative code-free themes, goja JS sandbox, and Tiptap 3 AST.",
@@ -43,13 +86,15 @@ DOCS_MANIFEST = [
     {
         "rel_path": "themes/guide.md",
         "slug": "docs/themes/guide",
+        "section_key": "themes",
         "section": "Themes",
         "title": "Theme Development Guide",
-        "excerpt": "Build declarative Pongo2 themes with theme.json settings, automatic --td-* CSS variables, menus, and composable slots.",
+        "excerpt": "Build declarative Pongo2 themes with theme.json settings, custom page/post templates, automatic --td-* CSS variables, menus, and composable slots.",
     },
     {
         "rel_path": "plugins/guide.md",
         "slug": "docs/plugins/guide",
+        "section_key": "plugins",
         "section": "Plugins",
         "title": "Plugin Development Guide",
         "excerpt": "Understand TypeDock's two-tier plugin architecture: native Go core modules and drop-in goja sandboxed JS plugins.",
@@ -57,6 +102,7 @@ DOCS_MANIFEST = [
     {
         "rel_path": "plugins/mail-provider.md",
         "slug": "docs/plugins/mail-provider",
+        "section_key": "plugins",
         "section": "Plugins",
         "title": "Mail Provider Plugin Specification",
         "excerpt": "Implement provides: [\"mail\"] to route outbound email through Brevo, Resend, Postmark, SendGrid, or Mailjet without recompiling Go.",
@@ -64,6 +110,7 @@ DOCS_MANIFEST = [
     {
         "rel_path": "ai/agent-guide.md",
         "slug": "docs/ai/agent-guide",
+        "section_key": "ai",
         "section": "AI Agent Guide",
         "title": "AI Agent Authoring Guide",
         "excerpt": "Explicit contract and hard rules for AI coding agents scaffolding custom TypeDock themes and sandboxed plugins.",
@@ -72,7 +119,7 @@ DOCS_MANIFEST = [
 
 DOCS_INDEX_BODY = """TypeDock ships with focused, repository-first documentation covering deployment, security architecture, declarative Pongo2 themes, sandboxed JavaScript plugins, and AI coding agent authoring contracts.
 
-All guides below are synced directly from [`typedock/typedock`](https://github.com/typedock/typedock/tree/main/docs) (`main` branch, `docs/`). You can also inspect the live GitHub External Sources under `/sources/docs-getting-started`, `/sources/docs-architecture`, `/sources/docs-themes`, `/sources/docs-plugins`, and `/sources/docs-ai`."""
+This documentation hub itself is powered by TypeDock's built-in Knowledge Base features (`page-docs.html` custom template with parent inheritance, `page_tree`, `child_pages`, and static page [search](/search?type=page)). All guides are synced from [`typedock/typedock`](https://github.com/typedock/typedock/tree/main/docs) (`main` branch, `docs/`), and live `github_docs` External Sources are also exposed under `/sources/docs-*`."""
 
 
 def now_utc() -> str:
@@ -103,7 +150,7 @@ def load_doc_markdown(repo: str, branch: str, rel_path: str, local_docs: Path | 
 
 
 def preprocess_doc_markdown(md: str, rel_path: str) -> tuple[str | None, str]:
-    """Extract leading H1 (if present), remove it so page.html renders a single H1, and rewrite relative .md links."""
+    """Extract leading H1 (if present), remove it so page-docs.html renders a single H1, and rewrite relative .md links."""
     lines = md.replace("\r\n", "\n").split("\n")
     extracted_title = None
     if lines and lines[0].startswith("# "):
@@ -129,7 +176,16 @@ def preprocess_doc_markdown(md: str, rel_path: str) -> tuple[str | None, str]:
     return extracted_title, body
 
 
-def upsert_page(conn: sqlite3.Connection, slug: str, title: str, body_markdown: str, excerpt: str, parent_id: str | None, author_id: str | None) -> str:
+def upsert_page(
+    conn: sqlite3.Connection,
+    slug: str,
+    title: str,
+    body_markdown: str,
+    excerpt: str,
+    parent_id: str | None,
+    author_id: str | None,
+    template: str = "",
+) -> str:
     ts = now_utc()
     row = conn.execute(
         "SELECT id FROM posts WHERE slug = ? AND post_type = 'page' LIMIT 1",
@@ -141,19 +197,19 @@ def upsert_page(conn: sqlite3.Connection, slug: str, title: str, body_markdown: 
             """
             UPDATE posts
             SET title = ?, body = '', body_markdown = ?, excerpt = ?, status = 'published',
-                parent_id = ?, locale = 'en', updated_at = ?
+                parent_id = ?, template = ?, locale = 'en', updated_at = ?
             WHERE id = ?
             """,
-            (title, body_markdown, excerpt, parent_id, ts, page_id),
+            (title, body_markdown, excerpt, parent_id, template, ts, page_id),
         )
     else:
         page_id = str(uuid.uuid4())
         conn.execute(
             """
-            INSERT INTO posts (id, slug, title, body, body_markdown, excerpt, post_type, status, author_id, parent_id, locale, published_at, created_at, updated_at)
-            VALUES (?, ?, ?, '', ?, ?, 'page', 'published', ?, ?, 'en', ?, ?, ?)
+            INSERT INTO posts (id, slug, title, body, body_markdown, excerpt, post_type, status, author_id, parent_id, template, locale, published_at, created_at, updated_at)
+            VALUES (?, ?, ?, '', ?, ?, 'page', 'published', ?, ?, ?, 'en', ?, ?, ?)
             """,
-            (page_id, slug, title, body_markdown, excerpt, author_id, parent_id, ts, ts, ts),
+            (page_id, slug, title, body_markdown, excerpt, author_id, parent_id, template, ts, ts, ts),
         )
     return page_id
 
@@ -165,6 +221,7 @@ def sync_docs(db_path: Path, repo: str = "typedock/typedock", branch: str = "mai
         author_row = conn.execute("SELECT id FROM users ORDER BY created_at ASC LIMIT 1").fetchone()
         author_id = author_row[0] if author_row else None
 
+        # Root /docs hub uses the custom `page-docs` template; all descendant sections and guides inherit it automatically.
         docs_root_id = upsert_page(
             conn,
             slug="docs",
@@ -173,22 +230,40 @@ def sync_docs(db_path: Path, repo: str = "typedock/typedock", branch: str = "mai
             excerpt="Official guides for deploying, securing, theming, and extending TypeDock (Go v0.2).",
             parent_id=None,
             author_id=author_id,
+            template="page-docs",
         )
-        print(f"  [ok] /docs (hub page)")
+        print("  [ok] /docs (Knowledge Base root, template=page-docs)")
+
+        section_ids: dict[str, str] = {}
+        for sec in DOCS_SECTIONS:
+            sec_id = upsert_page(
+                conn,
+                slug=sec["slug"],
+                title=sec["title"],
+                body_markdown=sec["body"],
+                excerpt=sec["excerpt"],
+                parent_id=docs_root_id,
+                author_id=author_id,
+                template="",
+            )
+            section_ids[sec["key"]] = sec_id
+            print(f"  [ok] /{sec['slug']} (section hub)")
 
         synced = 0
         for item in DOCS_MANIFEST:
             raw_md, origin = load_doc_markdown(repo, branch, item["rel_path"], local_docs, prefer_local, token)
             h1, body_md = preprocess_doc_markdown(raw_md, item["rel_path"])
             title = h1 or item["title"]
+            parent_id = section_ids.get(item["section_key"], docs_root_id)
             upsert_page(
                 conn,
                 slug=item["slug"],
                 title=title,
                 body_markdown=body_md,
                 excerpt=item["excerpt"],
-                parent_id=docs_root_id,
+                parent_id=parent_id,
                 author_id=author_id,
+                template="",
             )
             print(f"  [ok] /{item['slug']} <- {origin}")
             synced += 1
@@ -210,7 +285,7 @@ def main() -> int:
 
     local_path = Path(args.local_docs) if args.local_docs else None
     count = sync_docs(Path(args.db), args.repo, args.branch, local_path, args.prefer_local)
-    print(f"Synced {count} documentation pages + /docs index.")
+    print(f"Synced {count} documentation pages + {len(DOCS_SECTIONS)} section hubs + /docs root.")
     return 0
 
 

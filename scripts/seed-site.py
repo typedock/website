@@ -311,6 +311,19 @@ def upsert_blog_post(conn: sqlite3.Connection, md_path: Path, author_id: str | N
     print(f"  [ok] /blog/{slug} (Tiptap JSON + .md)")
 
 
+def seed_blog_only(db_path: Path) -> None:
+    conn = sqlite3.connect(str(db_path))
+    try:
+        author_row = conn.execute("SELECT id FROM users ORDER BY created_at ASC LIMIT 1").fetchone()
+        author_id = author_row[0] if author_row else None
+        blog_dir = REPO_ROOT / "content" / "blog"
+        for md_file in sorted(blog_dir.glob("*.md")):
+            upsert_blog_post(conn, md_file, author_id)
+        conn.commit()
+    finally:
+        conn.close()
+
+
 def seed_site(db_path: Path, local_docs: Path | None, prefer_local: bool) -> None:
     conn = sqlite3.connect(str(db_path))
     try:
@@ -390,6 +403,7 @@ def seed_site(db_path: Path, local_docs: Path | None, prefer_local: bool) -> Non
             [
                 ("Docs", "/docs"),
                 ("Blog", "/blog"),
+                ("Search", "/search"),
                 ("GitHub", "https://github.com/typedock/typedock"),
                 ("Releases", "https://github.com/typedock/typedock/releases"),
                 ("RSS", "/feed"),
@@ -435,7 +449,14 @@ def main() -> int:
     parser.add_argument("--db", required=True, help="Path to TypeDock SQLite database")
     parser.add_argument("--local-docs", default="", help="Optional local fallback path to typedock/docs")
     parser.add_argument("--prefer-local", action="store_true", help="Prefer --local-docs over GitHub Raw API")
+    parser.add_argument("--blog-only", action="store_true", help="Sync only content/blog/*.md without touching site options or menus")
     args = parser.parse_args()
+
+    if args.blog_only:
+        print(f"Syncing blog posts into TypeDock database: {args.db}")
+        seed_blog_only(Path(args.db))
+        print("Done.")
+        return 0
 
     local_docs = Path(args.local_docs) if args.local_docs else None
     print(f"Seeding TypeDock website database: {args.db}")
