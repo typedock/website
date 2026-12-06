@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }} — {{ source.name|default:"Documentation" }} — {{ site.name }}{% endblock %}
+{% block description %}{{ item.excerpt|default:source.description|default:site.description }}{% endblock %}
+{% block content %}
+<div class="docs-shell docs-shell--kb">
+    {% include "../partials/docs-source-sidebar.html" %}
+
+    <article class="docs-article">
+        {% include "../partials/breadcrumb.html" %}
+
+        <header class="content-header">
+            <p class="section-kicker">
+                {% if item.group == "ai" %}AI Agent Guide{% elif item.group_label %}{{ item.group_label }}{% else %}{{ source.name|default:"Documentation" }}{% endif %}
+            </p>
+            <h1>{{ item.title }}</h1>
+            <div class="content-meta">
+                <a href="{{ source.url }}">&larr; All {{ source.name|default:"Documentation" }}</a>
+                {% if item.markdown_url %}
+                    <a class="meta-pill" href="{{ item.markdown_url }}" title="View raw Markdown source">.md</a>
+                {% endif %}
+                {% if item.external_url %}
+                    <a class="meta-pill" href="{{ item.external_url }}" target="_blank" rel="noopener noreferrer">GitHub Source</a>
+                {% endif %}
+            </div>
+        </header>
+
+        <div class="entry-content docs-source-body">
+            {{ item.rendered_body|safe }}
+        </div>
+
+        {% if prev_item or next_item %}
+        <nav class="docs-pager" aria-label="Documentation pagination">
+            {% if prev_item %}
+            <a class="docs-pager__link docs-pager__link--prev" href="{{ prev_item.url }}">
+                <span class="docs-pager__dir">&larr; Previous</span>
+                <strong>{{ prev_item.title }}</strong>
+            </a>
+            {% else %}
+            <span></span>
+            {% endif %}
+
+            {% if next_item %}
+            <a class="docs-pager__link docs-pager__link--next" href="{{ next_item.url }}">
+                <span class="docs-pager__dir">Next &rarr;</span>
+                <strong>{{ next_item.title }}</strong>
+            </a>
+            {% endif %}
+        </nav>
+        {% endif %}
+
+        <footer class="docs-meta-footer">
+            <span>Rendered live via TypeDock External Source v2 (<code>github_docs</code>)</span>
+            {% if item.external_url %}
+                <a href="{{ item.external_url }}" target="_blank" rel="noopener noreferrer">Edit on GitHub &rarr;</a>
+            {% endif %}
+        </footer>
+    </article>
+
+    <aside class="docs-toc" aria-label="On this page"></aside>
+</div>
+{% endblock %}

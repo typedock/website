@@ -1,32 +1,33 @@
 {% extends "base.html" %}
-{% block title %}{{ page.title }} — {{ source.Name|default:"Docs" }} — {{ site.name }}{% endblock %}
-{% block description %}{{ page.excerpt|default:site.description }}{% endblock %}
+{% block title %}{{ item.title }} — {{ source.name|default:"Source" }} — {{ site.name }}{% endblock %}
+{% block description %}{{ item.excerpt|default:source.description|default:site.description }}{% endblock %}
 {% block content %}
-<div class="docs-shell">
-    {% include "../partials/docs-sidebar.html" %}
-    <article class="docs-article">
-        {% include "../partials/breadcrumb.html" %}
-        <header class="content-header">
-            <p class="section-kicker">{{ source.Name|default:"Documentation" }}</p>
-            <h1>{{ page.title }}</h1>
-            <div class="content-meta">
-                <a href="{{ url('/sources/' + source.Slug) }}">&larr; Back to {{ source.Name }}</a>
-                {% if page.external_url %}
-                    <a class="meta-pill" href="{{ page.external_url }}" target="_blank" rel="noopener noreferrer">GitHub Source</a>
-                {% endif %}
-            </div>
-        </header>
-
-        <div class="entry-content">
-            {{ page.rendered_body|safe }}
+<article class="content-shell">
+    {% include "../partials/breadcrumb.html" %}
+    <header class="content-header">
+        <p class="section-kicker">{{ item.group_label|default:source.name|default:"External Source" }}</p>
+        <h1>{{ item.title }}</h1>
+        <div class="content-meta">
+            {% if source.url %}<a href="{{ source.url }}">&larr; Back to {{ source.name }}</a>{% endif %}
+            {% if item.date %}<time datetime="{{ item.published_at }}">{{ item.date }}</time>{% endif %}
+            {% if item.markdown_url %}
+                <a class="meta-pill" href="{{ item.markdown_url }}" title="View raw Markdown output">.md</a>
+            {% endif %}
+            {% if item.external_url %}
+                <a class="meta-pill" href="{{ item.external_url }}" target="_blank" rel="noopener noreferrer">Original Source</a>
+            {% endif %}
         </div>
+    </header>
 
-        {% if page.external_url %}
-        <footer class="docs-meta-footer">
-            <span>Rendered live via TypeDock External Source (<code>github_docs</code>)</span>
-            <a href="{{ page.external_url }}" target="_blank" rel="noopener noreferrer">View on GitHub &rarr;</a>
-        </footer>
-        {% endif %}
-    </article>
-</div>
+    <div class="entry-content">
+        {{ item.rendered_body|safe }}
+    </div>
+
+    {% if item.external_url %}
+    <footer class="docs-meta-footer">
+        <span>Rendered live via TypeDock External Source v2 (<code>{{ source.provider }}</code>)</span>
+        <a href="{{ item.external_url }}" target="_blank" rel="noopener noreferrer">View original &rarr;</a>
+    </footer>
+    {% endif %}
+</article>
 {% endblock %}

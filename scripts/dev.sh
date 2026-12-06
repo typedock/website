@@ -12,13 +12,12 @@ mkdir -p "${RUNTIME_DIR}/storage/backups" \
          "${RUNTIME_DIR}/storage/logs" \
          "${RUNTIME_DIR}/storage/sessions" \
          "${RUNTIME_DIR}/public/uploads" \
-         "${RUNTIME_DIR}/themes" \
-         "${RUNTIME_DIR}/plugins"
+         "${RUNTIME_DIR}/themes"
 
 if [[ ! -x "${RUNTIME_DIR}/typedock" ]]; then
   if [[ -d "${TYPEDOCK_GO_DIR}" ]]; then
     echo "Building TypeDock Go binary from ${TYPEDOCK_GO_DIR}..."
-    (cd "${TYPEDOCK_GO_DIR}" && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X github.com/typedock/typedock/internal/core.Version=v0.2.4" -o "${RUNTIME_DIR}/typedock" .)
+    (cd "${TYPEDOCK_GO_DIR}" && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X github.com/typedock/typedock/internal/core.Version=v0.3.0" -o "${RUNTIME_DIR}/typedock" .)
   else
     echo "Error: ${RUNTIME_DIR}/typedock not found and TYPEDOCK_GO_DIR (${TYPEDOCK_GO_DIR}) does not exist." >&2
     echo "Download a release binary from https://github.com/typedock/typedock/releases into ${RUNTIME_DIR}/typedock or set TYPEDOCK_GO_DIR." >&2
@@ -26,13 +25,21 @@ if [[ ! -x "${RUNTIME_DIR}/typedock" ]]; then
   fi
 fi
 
-# Link core runtime assets (public/admin, themes/default, plugins)
+# Link core runtime assets (public/admin, themes/default, embeds, plugins)
 if [[ -d "${TYPEDOCK_GO_DIR}" ]]; then
   ln -sfn "${TYPEDOCK_GO_DIR}/public/admin" "${RUNTIME_DIR}/public/admin"
   ln -sfn "${TYPEDOCK_GO_DIR}/themes/default" "${RUNTIME_DIR}/themes/default"
-  for p in "${TYPEDOCK_GO_DIR}"/plugins/*; do
-    [[ -d "$p" ]] && ln -sfn "$p" "${RUNTIME_DIR}/plugins/$(basename "$p")"
-  done
+  if [[ -d "${TYPEDOCK_GO_DIR}/embeds" ]]; then
+    ln -sfn "${TYPEDOCK_GO_DIR}/embeds" "${RUNTIME_DIR}/embeds"
+  fi
+  if [[ -d "${TYPEDOCK_GO_DIR}/plugins" ]]; then
+    # Symlink the plugins directory itself (not individual plugin subdirs) because
+    # Go's os.ReadDir checks DirEntry.IsDir(), which is false for symlinked subdirs.
+    rm -rf "${RUNTIME_DIR}/plugins"
+    ln -sfn "${TYPEDOCK_GO_DIR}/plugins" "${RUNTIME_DIR}/plugins"
+  fi
+else
+  mkdir -p "${RUNTIME_DIR}/plugins"
 fi
 
 # Link our custom official theme directly so mtime hot-reload works seamlessly
@@ -63,12 +70,8 @@ else
   "${RUNTIME_DIR}/typedock" -root "${RUNTIME_DIR}" -cli migrate
 fi
 
-# Seed typedock.com options, menus, External Sources, /docs, and blog posts
-LOCAL_DOCS_ARG=()
-if [[ -d "${TYPEDOCK_GO_DIR}/docs" ]]; then
-  LOCAL_DOCS_ARG=(--local-docs "${TYPEDOCK_GO_DIR}/docs")
-fi
-python3 "${ROOT_DIR}/scripts/seed-site.py" --db "${RUNTIME_DIR}/storage/cms.db" "${LOCAL_DOCS_ARG[@]}"
+# Seed typedock.com options, menus, External Source v2 (/docs via github-docs), and blog posts
+python3 "${ROOT_DIR}/scripts/seed-site.py" --db "${RUNTIME_DIR}/storage/cms.db"
 
 echo "Starting TypeDock website at ${APP_URL} ..."
 exec "${RUNTIME_DIR}/typedock" -root "${RUNTIME_DIR}" -http ":${PORT}"

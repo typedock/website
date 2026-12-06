@@ -1,34 +1,37 @@
 {% extends "base.html" %}
-{% block title %}{{ source.Name|default:archive_title }} — {{ site.name }}{% endblock %}
+{% block title %}{{ archive_title|default:source.name }} — {{ site.name }}{% endblock %}
+{% block description %}{{ source.description|default:site.description }}{% endblock %}
 {% block content %}
-<div class="docs-shell">
-    {% include "../partials/docs-sidebar.html" %}
-    <section class="docs-article">
-        {% include "../partials/breadcrumb.html" %}
-        <header class="content-header">
-            <p class="section-kicker">External Source</p>
-            <h1>{{ source.Name|default:archive_title }}</h1>
-            {% if source.Description %}<p>{{ source.Description }}</p>{% endif %}
-        </header>
+<section class="listing-shell">
+    {% include "../partials/breadcrumb.html" %}
+    <header class="content-header">
+        <p class="section-kicker">External Source</p>
+        <h1>{{ archive_title|default:source.name }}</h1>
+        {% if source.description %}<p>{{ source.description }}</p>{% endif %}
+    </header>
 
-        <p class="source-notice">Live External Source fetched from <code>github.com/typedock/typedock</code> via TypeDock's <code>github_docs</code> provider.</p>
-
-        {% if not posts %}
-            <div class="empty-panel">
-                <h2>No items returned</h2>
-                <p>Check the external source configuration or GitHub API connectivity.</p>
-            </div>
-        {% else %}
-            <div class="docs-cards">
-                {% for post in posts %}
-                <a class="docs-card" href="{{ post.url }}">
-                    <p class="docs-card__kicker">{{ source.Name }}</p>
-                    <h2>{{ post.title }}</h2>
-                    {% if post.excerpt %}<p>{{ post.excerpt }}</p>{% endif %}
-                </a>
-                {% endfor %}
-            </div>
-        {% endif %}
-    </section>
-</div>
+    {% if not items %}
+        <div class="empty-panel">
+            <h2>No items returned</h2>
+            <p>Check the external source configuration or upstream API connectivity.</p>
+        </div>
+    {% else %}
+        <div class="post-grid">
+            {% for item in items %}
+            <article class="post-card">
+                {% if item.thumbnail %}
+                    <a class="post-card__media" href="{{ item.url }}" aria-label="Read {{ item.title }}">
+                        <img src="{{ item.thumbnail }}" alt="{{ item.title }}" loading="lazy">
+                    </a>
+                {% endif %}
+                <p class="card-kicker">{{ item.group_label|default:source.name }}</p>
+                <h2><a href="{{ item.url }}">{{ item.title }}</a></h2>
+                {% if item.excerpt %}<p>{{ item.excerpt }}</p>{% endif %}
+                {% if item.date %}<time datetime="{{ item.published_at }}">{{ item.date }}</time>{% endif %}
+            </article>
+            {% endfor %}
+        </div>
+        {% include "../partials/pagination.html" %}
+    {% endif %}
+</section>
 {% endblock %}

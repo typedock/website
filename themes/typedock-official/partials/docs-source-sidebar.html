@@ -1,0 +1,41 @@
+<aside class="docs-sidebar" aria-label="Documentation navigation">
+    <div class="docs-sidebar__search">
+        <form class="search-form" action="{{ source.url }}" method="get" role="search">
+            <label for="docs-search-input" class="sr-only">Search documentation</label>
+            <input type="search" id="docs-search-input" name="q" value="{% if query %}{{ query.search }}{% endif %}" placeholder="Filter docs..." autocomplete="off">
+            <button type="submit" class="search-submit" aria-label="Search documentation">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+            </button>
+        </form>
+    </div>
+
+    <nav class="td-c-page-tree" aria-label="Documentation sections">
+        <div class="td-page-tree-root{% if not current_group and not item %} is-active{% endif %}">
+            <a href="{{ source.url }}"{% if not current_group and not item %} aria-current="page"{% endif %}>{{ source.name|default:"Documentation" }}</a>
+        </div>
+
+        {% if groups %}
+        <ul class="td-page-tree-list td-page-tree-depth-1">
+            {% for g in groups %}
+            <li class="td-page-tree-item{% if g.active and not item %} is-active{% elif g.active %} is-in-trail{% endif %}">
+                <a href="{{ g.url }}"{% if g.active and not item %} aria-current="page"{% endif %}>
+                    {% if g.key == "ai" %}AI Agent Guide{% else %}{{ g.label }}{% endif %}
+                </a>
+                {% if g.items %}
+                <ul class="td-page-tree-list td-page-tree-depth-2">
+                    {% for doc in g.items %}
+                    <li class="td-page-tree-item{% if doc.active %} is-active{% endif %}">
+                        <a href="{{ doc.url }}"{% if doc.active %} aria-current="page"{% endif %}>{{ doc.title }}</a>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </nav>
+</aside>

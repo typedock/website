@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}{% if current_group %}{% if current_group == "ai" %}AI Agent Guide{% else %}{{ archive_title }}{% endif %}{% else %}{{ source.name|default:"Documentation" }}{% endif %} — {{ site.name }}{% endblock %}
+{% block description %}{{ source.description|default:site.description }}{% endblock %}
+{% block content %}
+<div class="docs-shell">
+    {% include "../partials/docs-source-sidebar.html" %}
+
+    <section class="docs-article">
+        {% include "../partials/breadcrumb.html" %}
+
+        <header class="content-header">
+            <p class="section-kicker">
+                {% if current_group %}Documentation{% else %}Documentation · External Source v2{% endif %}
+            </p>
+            <h1>
+                {% if query and query.search %}
+                    Results for &ldquo;{{ query.search }}&rdquo;
+                {% elif current_group == "ai" %}
+                    AI Agent Guide
+                {% elif current_group %}
+                    {{ archive_title }}
+                {% else %}
+                    {{ source.name|default:"Documentation" }}
+                {% endif %}
+            </h1>
+            {% if query and query.search %}
+                <p>{{ query.total }} matching guide{% if query.total != 1 %}s{% endif %} in <code>typedock/typedock/docs/</code>.</p>
+            {% elif not current_group %}
+                <p>{{ source.description|default:"Official guides for deploying, securing, theming, and extending TypeDock — served live from GitHub via External Source v2." }}</p>
+            {% endif %}
+        </header>
+
+        {% if query and query.search %}
+        <div class="docs-search-meta">
+            <span>Filtered by <code>{{ query.search }}</code></span>
+            <a class="meta-pill" href="{{ source.url }}">Clear filter &times;</a>
+        </div>
+        {% endif %}
+
+        {% if not current_group and not query.search and groups %}
+            <div class="docs-sections">
+                {% for g in groups %}
+                <section class="docs-section-block">
+                    <div class="docs-section-block__head">
+                        <h2>
+                            <a href="{{ g.url }}">
+                                {% if g.key == "ai" %}AI Agent Guide{% else %}{{ g.label }}{% endif %}
+                            </a>
+                        </h2>
+                        <span class="docs-section-block__count">{{ g.count }} guide{% if g.count != 1 %}s{% endif %}</span>
+                    </div>
+                    <div class="docs-cards">
+                        {% for doc in g.items %}
+                        <a class="docs-card" href="{{ doc.url }}">
+                            <p class="docs-card__kicker">{% if g.key == "ai" %}AI Agent Guide{% else %}{{ g.label }}{% endif %}</p>
+                            <h3>{{ doc.title }}</h3>
+                            {% if doc.excerpt %}<p>{{ doc.excerpt }}</p>{% endif %}
+                            <span class="td-c-child-pages-more">Read guide &rarr;</span>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </section>
+                {% endfor %}
+            </div>
+        {% elif items %}
+            <div class="docs-cards">
+                {% for doc in items %}
+                <a class="docs-card" href="{{ doc.url }}">
+                    <p class="docs-card__kicker">
+                        {% if doc.group == "ai" %}AI Agent Guide{% elif doc.group_label %}{{ doc.group_label }}{% else %}{{ source.name|default:"Docs" }}{% endif %}
+                    </p>
+                    <h2>{{ doc.title }}</h2>
+                    {% if doc.excerpt %}<p>{{ doc.excerpt }}</p>{% endif %}
+                    <span class="td-c-child-pages-more">Read guide &rarr;</span>
+                </a>
+                {% endfor %}
+            </div>
+            {% include "../partials/pagination.html" %}
+        {% else %}
+            <div class="empty-panel">
+                <h2>No guides found</h2>
+                {% if query and query.search %}
+                    <p>No documentation entries matched &ldquo;{{ query.search }}&rdquo;. Try another keyword or <a href="{{ source.url }}">view all documentation</a>.</p>
+                {% else %}
+                    <p>Check the <code>github-docs</code> External Source configuration or GitHub API connectivity.</p>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <footer class="docs-meta-footer">
+            <span>Rendered live from <code>typedock/typedock</code> (<code>main</code> branch, <code>docs/</code>) via TypeDock External Source v2</span>
+            <a href="https://github.com/typedock/typedock/tree/main/docs" target="_blank" rel="noopener noreferrer">Browse docs on GitHub &rarr;</a>
+        </footer>
+    </section>
+</div>
+{% endblock %}

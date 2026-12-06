@@ -4,9 +4,9 @@
         {% for crumb in breadcrumbs %}
             <li>
                 {% if crumb.url and not forloop.Last %}
-                    <a href="{{ crumb.url }}">{{ crumb.label }}</a>
+                    <a href="{{ crumb.url }}">{% if crumb.label == "Ai" %}AI Agent Guide{% else %}{{ crumb.label }}{% endif %}</a>
                 {% else %}
-                    <span aria-current="page">{{ crumb.label }}</span>
+                    <span aria-current="page">{% if crumb.label == "Ai" %}AI Agent Guide{% else %}{{ crumb.label }}{% endif %}</span>
                 {% endif %}
             </li>
         {% endfor %}

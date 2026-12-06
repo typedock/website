@@ -4,9 +4,8 @@ Idempotently configure TypeDock's SQLite database for typedock.com:
 - Site options (English, typedock-official theme, /blog archive, favicon, default OGP image)
 - Primary header and footer navigation menus
 - Home page slot placement (latest_posts)
-- Live GitHub Docs External Sources (5 section sources covering all 7 docs in typedock/typedock)
-- Synced hierarchical /docs pages (via sync-docs.py)
-- Go v0.1.0 launch blog post from content/blog/introducing-typedock-go.md
+- Bundled `github-docs` plugin + single External Source v2 mounted at /docs (via migrate-docs-to-external-source.py)
+- Release blog posts from content/blog/*.md
 """
 
 import argparse
@@ -22,7 +21,18 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPT_DIR.parent
 sys.path.insert(0, str(SCRIPT_DIR))
 
-from sync_docs_loader import load_sync_docs  # noqa: E402
+import importlib.util
+
+
+def load_migrate_docs():
+    spec = importlib.util.spec_from_file_location(
+        "migrate_docs_to_external_source",
+        SCRIPT_DIR / "migrate-docs-to-external-source.py",
+    )
+    mod = importlib.util.module_from_spec(spec)
+    assert spec and spec.loader
+    spec.loader.exec_module(mod)
+    return mod.migrate_docs_to_external_source
 
 
 def now_utc() -> str:
@@ -69,64 +79,9 @@ def upsert_menu(conn: sqlite3.Connection, name: str, location: str, items: list[
 
 
 def upsert_external_sources(conn: sqlite3.Connection) -> None:
-    """Seed GitHub Docs External Sources mapped to typedock/typedock docs/ subdirectories."""
-    ts = now_utc()
-    sources = [
-        (
-            "docs-getting-started",
-            "Getting Started",
-            "Deployment (Docker, Standalone, FastCGI) and configuration guides from typedock/typedock.",
-            {"repo": "typedock/typedock", "branch": "main", "path": "docs/getting-started"},
-        ),
-        (
-            "docs-architecture",
-            "Security Architecture",
-            "Minimal-attack-surface security design from typedock/typedock.",
-            {"repo": "typedock/typedock", "branch": "main", "path": "docs/architecture"},
-        ),
-        (
-            "docs-themes",
-            "Theme Development",
-            "Declarative Pongo2 and theme.json guide from typedock/typedock.",
-            {"repo": "typedock/typedock", "branch": "main", "path": "docs/themes"},
-        ),
-        (
-            "docs-plugins",
-            "Plugin Development",
-            "Native Go modules, goja JS sandbox plugins, and mail provider specs from typedock/typedock.",
-            {"repo": "typedock/typedock", "branch": "main", "path": "docs/plugins"},
-        ),
-        (
-            "docs-ai",
-            "AI Agent Guide",
-            "AI coding agent theme & plugin authoring contract from typedock/typedock.",
-            {"repo": "typedock/typedock", "branch": "main", "path": "docs/ai"},
-        ),
-    ]
-    for slug, name, desc, cfg in sources:
-        row = conn.execute("SELECT id FROM external_sources WHERE slug = ? LIMIT 1", (slug,)).fetchone()
-        cfg_json = json.dumps(cfg)
-        if row:
-            conn.execute(
-                """
-                UPDATE external_sources
-                SET name = ?, provider = 'github_docs', status = 'active', config = ?,
-                    detail_template = 'source-detail.html', cache_ttl_seconds = 600,
-                    description = ?, updated_at = ?
-                WHERE id = ?
-                """,
-                (name, cfg_json, desc, ts, row[0]),
-            )
-        else:
-            conn.execute(
-                """
-                INSERT INTO external_sources
-                    (id, slug, name, provider, status, config, field_mapping, detail_template, cache_ttl_seconds, description, created_at, updated_at)
-                VALUES (?, ?, ?, 'github_docs', 'active', ?, '{}', 'source-detail.html', 600, ?, ?, ?)
-                """,
-                (str(uuid.uuid4()), slug, name, cfg_json, desc, ts, ts),
-            )
-    print(f"  [ok] Configured {len(sources)} GitHub Docs External Sources (/sources/docs-*)")
+    """Configure bundled github-docs plugin and single External Source v2 mounted at /docs."""
+    migrate_fn = load_migrate_docs()
+    migrate_fn(conn)
 
 
 def parse_frontmatter(md_text: str) -> tuple[dict, str]:
@@ -439,9 +394,7 @@ def seed_site(db_path: Path, local_docs: Path | None, prefer_local: bool) -> Non
     finally:
         conn.close()
 
-    # 6. Sync documentation pages (/docs + all 7 docs from typedock/typedock)
-    sync_fn = load_sync_docs()
-    sync_fn(db_path, "typedock/typedock", "main", local_docs, prefer_local)
+
 
 
 def main() -> int:

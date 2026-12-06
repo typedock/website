@@ -1,16 +1,16 @@
 {% extends "base.html" %}
 {% block title %}Single-Binary Go CMS for Shared Hosting &amp; AI-Built Themes — {{ site.name }}{% endblock %}
-{% block description %}TypeDock is an open-source single-binary Go CMS for agencies and web teams — declarative themes with zero code execution, sandboxed JS plugins, built-in knowledge base, and zero-config self-updates.{% endblock %}
+{% block description %}TypeDock is an open-source single-binary Go CMS for agencies and web teams — declarative themes with zero code execution, sandboxed JS plugins, cross-origin embeds, External Source v2, and zero-config self-updates.{% endblock %}
 {% block content %}
 
 <section class="hero" aria-labelledby="home-title">
     <div class="hero__copy">
-        <p class="eyebrow"><span></span>{{ theme_setting("hero.status_label", "Open source · v0.2 · Go single binary") }}</p>
+        <p class="eyebrow"><span></span>{{ theme_setting("hero.status_label", "Open source · v0.3 · Go single binary") }}</p>
         <h1 id="home-title">{{ theme_setting("hero.headline", "Simple as WP. Built for the AI era.") }}</h1>
         <p class="hero__lede">{{ theme_setting("hero.lede", "Minimal attack surface for the AI threat era. Declarative contract for AI-built themes.") }}</p>
         <p class="hero__text">
             A single static Go binary with zero PHP runtime chaos and SHA-256 verified self-updates. Themes are declarative Pongo2 and CSS with zero code execution.
-            Plugins run inside a sandboxed JS runtime. Built for agencies and web teams shipping client sites and knowledge bases that coding agents can extend safely — and clients can run on $5 shared hosting or Docker.
+            Plugins run inside a sandboxed JS runtime. Built for agencies and web teams shipping client sites, knowledge bases, and cross-origin embeds that coding agents can extend safely — and clients can run on $5 shared hosting or Docker.
         </p>
         <div class="hero__actions">
             <a class="button button--primary" href="{{ theme_setting('links.github_url', 'https://github.com/typedock/typedock') }}">View on GitHub</a>
@@ -22,7 +22,7 @@
         <div class="browser-bar">
             <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
             <span>admin.typedock.local</span>
-            <strong>Go v0.2 · Security baseline</strong>
+            <strong>Go v0.3 · Security baseline</strong>
         </div>
         <img src="{{ asset('img/admin-screenshot.png') }}" alt="TypeDock Go admin dashboard screenshot" loading="eager">
     </div>
@@ -32,6 +32,7 @@
     <span>Pure Go (Single Binary)</span>
     <span>Apache 2.0</span>
     <span>SQLite · MySQL · PostgreSQL · libSQL</span>
+    <span>Cross-Origin Embeds</span>
     <span>Zero-Config Self-Update</span>
     <span><strong>$5 Shared Hosting (FastCGI / CGI) or Docker</strong></span>
 </section>
@@ -56,15 +57,15 @@
         </div>
         <div>
             <span>Plugins</span>
-            <strong>Sandboxed JS plugins (goja) with strict timeouts, manifest capabilities &amp; iframe-isolated admin UI</strong>
+            <strong>Sandboxed JS plugins (goja) with strict timeouts, manifest capabilities, custom External Source providers &amp; iframe-isolated admin UI</strong>
         </div>
         <div>
             <span>Content</span>
-            <strong>Tiptap 3 JSON AST with tables &amp; FAQ accordions — safe server-side HTML + automatic .md output</strong>
+            <strong>Tiptap 3 JSON AST with tables, FAQ accordions (FAQPage JSON-LD), cross-origin embeds &amp; automatic .md output</strong>
         </div>
         <div>
             <span>Deploy</span>
-            <strong>Single static binary on $5 shared hosting (FastCGI, CGI, LiteSpeed) or zero-touch Docker, with atomic self-updates</strong>
+            <strong>Single static binary on $5 shared hosting (FastCGI, CGI, LiteSpeed) or zero-touch Docker, with atomic self-updates &amp; Gzip</strong>
         </div>
     </div>
 </section>
@@ -77,23 +78,23 @@
     <div class="feature-grid">
         <article>
             <span>&#123;content&#125;</span>
-            <h3>Content &amp; knowledge base</h3>
-            <p>Pages, posts, hierarchical docs (<code>page_tree</code>, <code>child_pages</code>, <code>toc</code>, and static page search), revisions, scheduling, SEO, menus, and slots — compiled into one native binary.</p>
+            <h3>Content, KB &amp; embeds</h3>
+            <p>Pages, posts, hierarchical knowledge bases (<code>page_tree</code>, <code>child_pages</code>, static page search), and theme-independent cross-origin iframe embeds with dynamic CSP.</p>
         </article>
         <article>
             <span>&#123;editor&#125;</span>
             <h3>Structured block editor</h3>
-            <p>Tiptap 3 stores a clean JSON AST with tables, FAQ accordions (<code>&lt;details&gt;</code>), and component blocks. Server-side rendering emits sanitized HTML and automatic <code>.md</code> endpoints.</p>
+            <p>Tiptap 3 stores a clean JSON AST with tables, FAQ accordions emitting <code>FAQPage</code> JSON-LD, inline tag picker, and automatic <code>.md</code> endpoints.</p>
         </article>
         <article>
             <span>&#123;ops&#125;</span>
             <h3>Auth, RBAC &amp; self-update</h3>
-            <p>Sessions, scoped API keys, TOTP 2FA, brute-force lockout, RBAC, and zero-config GitHub Releases self-updates with SHA-256 verification and atomic rollback.</p>
+            <p>Sessions, scoped API keys, TOTP 2FA with DB-backed lockout, RBAC, and zero-config GitHub Releases self-updates with SHA-256 verification and bundled plugin sync.</p>
         </article>
         <article id="plugins">
             <span>&#123;plugin&#125;</span>
             <h3>Sandboxed JS plugins</h3>
-            <p>Drop-in JS plugins execute in an isolated <code>goja</code> sandbox with strict timeouts, <code>provides</code> conflict checks, safe Markdown rendering, and iframe-isolated admin UI.</p>
+            <p>Drop-in JS plugins execute in an isolated <code>goja</code> sandbox with strict timeouts, lexical SQL guard, <code>provides</code> checks, custom source providers, and iframe-isolated admin UI.</p>
         </article>
         <article id="themes">
             <span>&#123;theme&#125;</span>
@@ -102,8 +103,8 @@
         </article>
         <article>
             <span>&#123;source&#125;</span>
-            <h3>External sources &amp; cache</h3>
-            <p>Built-in 2-tier HTTP cache (<code>ETag</code>, <code>304</code>, <code>Stale-If-Error</code>) powering GitHub Docs, GitHub Issues, RSS/Atom, YouTube, Contentful, and JSON APIs.</p>
+            <h3>External Source v2</h3>
+            <p>Mount GitHub Docs, RSS/Atom, YouTube, or JSON APIs at any <code>mount_path</code> (like <code>/docs</code>) with 2-tier HTTP cache, <code>.md</code> endpoints, <code>/sitemap-sources.xml</code>, and webhook revalidation.</p>
         </article>
     </div>
 </section>
@@ -208,12 +209,14 @@
             Instead of maintaining fragile child themes from bloated marketplaces, give
             your AI coding agent an explicit, code-free contract. Every setting field in
             <code>theme.json</code> automatically emits a <code>--td-*</code> CSS variable,
-            custom page/post templates auto-discover from <code>layouts/</code>, slots keep
-            regions composable from Admin, and drop-in JS plugins stay fenced inside <code>goja</code>.
+            custom page/post templates and External Source layouts auto-discover from
+            <code>layouts/</code>, slots keep regions composable from Admin, and drop-in JS
+            plugins stay fenced inside <code>goja</code>.
         </p>
         <div class="pill-row">
             <span>theme.json</span>
             <span>page-docs.html</span>
+            <span>embeds/</span>
             <span>plugin.json</span>
             <span>Pongo2</span>
             <span>Tiptap 3 JSON</span>
@@ -255,7 +258,7 @@
 </section>
 
 <section class="final-cta" aria-labelledby="final-title">
-    <p class="section-kicker">Open source · v0.2</p>
+    <p class="section-kicker">Open source · v0.3</p>
     <h2 id="final-title">A CMS an engineer can recommend without inheriting chaos.</h2>
     <div class="final-cta__actions">
         <a class="button button--primary" href="{{ theme_setting('links.github_url', 'https://github.com/typedock/typedock') }}">View on GitHub</a>
