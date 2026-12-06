@@ -377,7 +377,6 @@ h3 {
 
 .section h2,
 .final-cta h2,
-.content-header h1,
 .error-shell h1 {
   margin: 0;
   color: var(--ink);
@@ -788,8 +787,25 @@ code {
   margin-bottom: 34px;
 }
 
+.content-header .section-kicker {
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+
 .content-header h1 {
+  margin: 0;
   max-width: 880px;
+  color: var(--ink);
+  font-size: clamp(28px, 3.2vw, 42px);
+  line-height: 1.18;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.listing-shell .content-header h1 {
+  font-size: clamp(32px, 3.8vw, 48px);
+  line-height: 1.12;
 }
 
 .content-meta {
@@ -925,7 +941,8 @@ code {
 }
 
 .docs-article .content-header h1 {
-  font-size: clamp(34px, 4vw, 52px);
+  font-size: clamp(28px, 3vw, 40px);
+  line-height: 1.16;
 }
 
 .docs-cards {
