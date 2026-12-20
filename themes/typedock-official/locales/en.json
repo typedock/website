@@ -164,6 +164,7 @@
   "download.vps_step_note": "Open http://localhost:8080/admin/install to finish the 3-step setup wizard, or place behind Caddy / Nginx. Future updates take one command: typedock -cli update.",
   "download.shared_title": "Shared Hosting (Apache FastCGI / CGI)",
   "download.shared_desc": "For Linux or FreeBSD shared hosts supporting Apache mod_fcgid (FastCGI) or standard CGI without root access. Includes app.fcgi (755) and .htaccess at the archive root.",
+  "download.shared_verified": "Verified hosts: Bluehost (FastCGI), GoDaddy (Standard CGI).",
   "download.shared_primary_btn": "Download Linux amd64 (.zip)",
   "download.shared_ssh_note": "Extracting over SSH? Prefer the smaller .tar.gz archive:",
   "download.shared_other_arch": "Other shared-hosting architectures:",

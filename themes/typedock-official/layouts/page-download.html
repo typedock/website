@@ -104,14 +104,37 @@
 
                 <div class="download-panel__steps">
                     <h3>{{ t('download.vps_steps_title') }}</h3>
-                    <div class="docker-card">
-                        <div class="docker-card__head">
-                            <span class="docker-card__title">Linux amd64</span>
-                            <button type="button" class="copy-btn" data-copy-target="vps-install-cmd">{{ t('home.copy') }}</button>
-                        </div>
-                        <pre><code id="vps-install-cmd">mkdir -p /opt/typedock && cd /opt/typedock
+                    <div class="download-cmd-stack">
+                        <div class="docker-card">
+                            <div class="docker-card__head">
+                                <span class="docker-card__title">Linux (amd64)</span>
+                                <button type="button" class="copy-btn" data-copy-target="vps-install-cmd">{{ t('home.copy') }}</button>
+                            </div>
+                            <pre><code id="vps-install-cmd">mkdir -p /opt/typedock && cd /opt/typedock
 curl -fL https://github.com/typedock/typedock/releases/download/v{{ ver }}/typedock_{{ ver }}_linux_amd64.tar.gz | tar -xz
 ./typedock -http :8080</code></pre>
+                        </div>
+
+                        <div class="docker-card">
+                            <div class="docker-card__head">
+                                <span class="docker-card__title">macOS (Apple Silicon)</span>
+                                <button type="button" class="copy-btn" data-copy-target="mac-install-cmd">{{ t('home.copy') }}</button>
+                            </div>
+                            <pre><code id="mac-install-cmd">mkdir typedock && tar -xzf ~/Downloads/typedock_{{ ver }}_darwin_arm64.tar.gz -C typedock
+cd typedock
+xattr -d com.apple.quarantine ./typedock 2>/dev/null || true
+./typedock -http 127.0.0.1:8080</code></pre>
+                        </div>
+
+                        <div class="docker-card">
+                            <div class="docker-card__head">
+                                <span class="docker-card__title">Windows (PowerShell)</span>
+                                <button type="button" class="copy-btn" data-copy-target="win-install-cmd">{{ t('home.copy') }}</button>
+                            </div>
+                            <pre><code id="win-install-cmd">Expand-Archive typedock_{{ ver }}_windows_amd64.zip -DestinationPath typedock
+cd typedock
+.\typedock.exe -http 127.0.0.1:8080</code></pre>
+                        </div>
                     </div>
                     <p class="download-step-note">{{ t('download.vps_step_note') }}</p>
                 </div>
@@ -124,6 +147,7 @@ curl -fL https://github.com/typedock/typedock/releases/download/v{{ ver }}/typed
                 <div class="download-panel__main">
                     <h2>{{ t('download.shared_title') }}</h2>
                     <p>{{ t('download.shared_desc') }}</p>
+                    <p class="download-verified-hosts">{{ t('download.shared_verified') }}</p>
 
                     <div class="download-primary-box">
                         <a class="button button--primary button--lg" href="https://github.com/typedock/typedock/releases/download/v{{ ver }}/typedock-fcgi_{{ ver }}_linux_amd64.zip">

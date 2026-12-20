@@ -164,6 +164,7 @@
   "download.vps_step_note": "起動後、http://localhost:8080/admin/install で3ステップ初期設定を完了するか、Caddy / Nginx の裏で公開してください。以降の更新は typedock -cli update で完了します。",
   "download.shared_title": "共用レンタルサーバー（Apache FastCGI / CGI）",
   "download.shared_desc": "root権限のないLinux・FreeBSD共用サーバー（mod_fcgid または標準CGI対応）向け。app.fcgi（権限755）と .htaccess をアーカイブ直下に同梱しています。",
+  "download.shared_verified": "動作確認済み：エックスサーバー（FastCGI）、さくらのレンタルサーバ（CGI）、Bluehost（FastCGI）、GoDaddy（CGI）",
   "download.shared_primary_btn": "Linux amd64 版をダウンロード (.zip)",
   "download.shared_ssh_note": "SSHでサーバー上にて直接展開する方はこちら（.tar.gz）：",
   "download.shared_other_arch": "その他の共用サーバー向けアーキテクチャ：",

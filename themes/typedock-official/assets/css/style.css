@@ -2236,6 +2236,22 @@ code {
   font-size: 14px;
 }
 
+.download-cmd-stack {
+  display: grid;
+  gap: 14px;
+}
+
+.download-verified-hosts {
+  margin: -10px 0 22px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 700;
+}
+
 .download-ja-tip {
   margin-top: 22px;
   padding: 18px 20px;
