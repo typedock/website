@@ -1,13 +1,23 @@
 {% extends "base.html" %}
-{% block title %}404 Not Found — {{ site.name }}{% endblock %}
+{% block title %}404 — {{ site.name }}{% endblock %}
 {% block content %}
 <section class="error-shell">
     <p class="section-kicker">404</p>
-    <h1>Page not found.</h1>
-    <p>The page you requested does not exist or has moved.</p>
+    <h1>{{ t('not_found.title') }}</h1>
+    <p>{{ t('not_found.description') }}</p>
+    {% if available_translations %}
+    <div class="available-translations">
+        <p>{{ t('language.available') }}</p>
+        <div class="final-cta__actions">
+            {% for link in available_translations %}
+                <a class="button button--secondary" href="{{ link.URL }}" lang="{{ link.Code }}">{{ link.Name }}</a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
     <div class="final-cta__actions" style="margin-top: 28px;">
-        <a class="button button--primary" href="{{ url('/') }}">Back to Home</a>
-        <a class="button button--secondary" href="{{ url('/docs') }}">Browse Docs</a>
+        <a class="button button--primary" href="{{ url('/') }}">{{ t('not_found.back_home') }}</a>
+        <a class="button button--secondary" href="{{ url_for_locale('en', '/docs') }}">{{ t('not_found.browse_docs') }}</a>
     </div>
 </section>
 {% endblock %}

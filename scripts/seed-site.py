@@ -35,6 +35,17 @@ def load_migrate_docs():
     return mod.migrate_docs_to_external_source
 
 
+def load_upgrade_v0_7():
+    spec = importlib.util.spec_from_file_location(
+        "upgrade_to_v0_7",
+        SCRIPT_DIR / "upgrade-to-v0-7.py",
+    )
+    mod = importlib.util.module_from_spec(spec)
+    assert spec and spec.loader
+    spec.loader.exec_module(mod)
+    return mod.upgrade_to_v0_7
+
+
 def now_utc() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
 
@@ -238,13 +249,27 @@ def upsert_blog_post(conn: sqlite3.Connection, md_path: Path, author_id: str | N
         )
     else:
         post_id = str(uuid.uuid4())
-        conn.execute(
-            """
-            INSERT INTO posts (id, slug, title, body, body_markdown, excerpt, post_type, status, author_id, locale, published_at, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, 'post', 'published', ?, 'en', ?, ?, ?)
-            """,
-            (post_id, slug, title, tiptap_json, body_md, excerpt, author_id, pub_date, ts, ts),
-        )
+        has_tg = conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'translation_groups' LIMIT 1"
+        ).fetchone() is not None
+        if has_tg:
+            tg_id = str(uuid.uuid4())
+            conn.execute("INSERT OR IGNORE INTO translation_groups (id, post_type) VALUES (?, 'post')", (tg_id,))
+            conn.execute(
+                """
+                INSERT INTO posts (id, slug, title, body, body_markdown, excerpt, post_type, status, author_id, locale, translation_group_id, published_at, created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, 'post', 'published', ?, 'en', ?, ?, ?, ?)
+                """,
+                (post_id, slug, title, tiptap_json, body_md, excerpt, author_id, tg_id, pub_date, ts, ts),
+            )
+        else:
+            conn.execute(
+                """
+                INSERT INTO posts (id, slug, title, body, body_markdown, excerpt, post_type, status, author_id, locale, published_at, created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, 'post', 'published', ?, 'en', ?, ?, ?)
+                """,
+                (post_id, slug, title, tiptap_json, body_md, excerpt, author_id, pub_date, ts, ts),
+            )
 
     conn.execute("INSERT OR IGNORE INTO post_categories (post_id, category_id) VALUES (?, ?)", (post_id, cat_id))
 
@@ -305,13 +330,27 @@ def seed_site(db_path: Path, local_docs: Path | None, prefer_local: bool) -> Non
             )
         else:
             home_id = str(uuid.uuid4())
-            conn.execute(
-                """
-                INSERT INTO posts (id, slug, title, body, body_markdown, excerpt, post_type, status, locale, published_at, created_at, updated_at)
-                VALUES (?, 'home', 'TypeDock', '', '', ?, 'page', 'published', 'en', ?, ?, ?)
-                """,
-                (home_id, "TypeDock is an open-source single-binary Go CMS for shared hosting and Docker — declarative themes, sandboxed JS plugins, and minimal-maintenance security.", ts_home, ts_home, ts_home),
-            )
+            has_tg = conn.execute(
+                "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'translation_groups' LIMIT 1"
+            ).fetchone() is not None
+            if has_tg:
+                tg_id = str(uuid.uuid4())
+                conn.execute("INSERT OR IGNORE INTO translation_groups (id, post_type) VALUES (?, 'page')", (tg_id,))
+                conn.execute(
+                    """
+                    INSERT INTO posts (id, slug, title, body, body_markdown, excerpt, post_type, status, locale, translation_group_id, published_at, created_at, updated_at)
+                    VALUES (?, 'home', 'TypeDock', '', '', ?, 'page', 'published', 'en', ?, ?, ?, ?)
+                    """,
+                    (home_id, "TypeDock is an open-source single-binary Go CMS for shared hosting and Docker — declarative themes, sandboxed JS plugins, and minimal-maintenance security.", tg_id, ts_home, ts_home, ts_home),
+                )
+            else:
+                conn.execute(
+                    """
+                    INSERT INTO posts (id, slug, title, body, body_markdown, excerpt, post_type, status, locale, published_at, created_at, updated_at)
+                    VALUES (?, 'home', 'TypeDock', '', '', ?, 'page', 'published', 'en', ?, ?, ?)
+                    """,
+                    (home_id, "TypeDock is an open-source single-binary Go CMS for shared hosting and Docker — declarative themes, sandboxed JS plugins, and minimal-maintenance security.", ts_home, ts_home, ts_home),
+                )
         conn.execute(
             """
             INSERT INTO seo_meta (id, target_type, target_id, seo_title, meta_description, canonical_url, created_at, updated_at)
@@ -378,6 +417,10 @@ def seed_site(db_path: Path, local_docs: Path | None, prefer_local: bool) -> Non
 
         # 4. External Sources (GitHub Docs)
         upsert_external_sources(conn)
+
+        # 4a. v0.7.0 multilingual locales, paired home/download pages, EN/JA menus, and searchable docs
+        upgrade_fn = load_upgrade_v0_7()
+        upgrade_fn(conn)
 
         # 4b. Set author display name cleanly for TypeDock Team
         conn.execute("UPDATE users SET display_name = 'TypeDock Team', name = 'TypeDock Team' WHERE display_name = 'Admin' OR name = 'Admin'")

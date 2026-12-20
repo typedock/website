@@ -1,58 +1,161 @@
 {% extends "base.html" %}
-{% block title %}Search{% if query %}: {{ query }}{% endif %} — {{ site.name }}{% endblock %}
+{% block title %}{{ t('search.title') }}{% if query %}: {{ query }}{% endif %} — {{ site.name }}{% endblock %}
 {% block content %}
 <section class="listing-shell">
     {% include "../partials/breadcrumb.html" %}
     <header class="content-header">
-        <p class="section-kicker">Search</p>
-        <h1>{% if query %}Results for &ldquo;{{ query }}&rdquo;{% else %}Search {{ site.name }}{% endif %}</h1>
-        {% if query %}<p>{{ total_items }} matching result{% if total_items != 1 %}s{% endif %}.</p>{% endif %}
+        <p class="section-kicker">{{ t('search.kicker') }}</p>
+        <h1>{% if query %}{{ t('search.results_title', 'query', query) }}{% else %}{{ t('search.title') }}{% endif %}</h1>
+        {% if query and total_items %}<p>{{ t('search.results_count', 'count', total_items) }}</p>{% endif %}
     </header>
 
-    <form class="search-form" action="{{ url('/search') }}" method="get" role="search">
-        <input type="search" name="q" value="{{ query }}" placeholder="Search docs and articles..." aria-label="Search docs and articles">
-        {% if search_type and search_type != "all" %}<input type="hidden" name="type" value="{{ search_type }}">{% endif %}
-        <button type="submit" class="button button--primary">Search</button>
+    <form class="search-form search-form--faceted" action="{{ url('/search') }}" method="get" role="search">
+        <div class="search-form__bar">
+            <input type="search" name="q" value="{{ query }}" placeholder="{{ t('search.placeholder') }}" aria-label="{{ t('search.placeholder') }}">
+            {% if scope and scope != "all" %}<input type="hidden" name="scope" value="{{ scope }}">{% endif %}
+            <button type="submit" class="button button--primary">{{ t('search.submit') }}</button>
+        </div>
+
+        {% if categories or tags %}
+        <details class="search-filters"{% if selected_category or selected_tag or selected_parent or sort == "oldest" %} open{% endif %}>
+            <summary>{{ t('search.filters') }}</summary>
+            <div class="search-filter-grid">
+                {% if categories %}
+                <label>
+                    <span>{{ t('search.category') }}</span>
+                    <select name="category">
+                        <option value="">{{ t('search.all_categories') }}</option>
+                        {% for c in categories %}
+                        <option value="{{ c.slug }}"{% if selected_category == c.slug %} selected{% endif %}>{{ c.name }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                {% endif %}
+                {% if tags %}
+                <label>
+                    <span>{{ t('search.tag') }}</span>
+                    <select name="tag">
+                        <option value="">{{ t('search.all_tags') }}</option>
+                        {% for tg in tags %}
+                        <option value="{{ tg.slug }}"{% if selected_tag == tg.slug %} selected{% endif %}>{{ tg.name }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                {% endif %}
+                <label>
+                    <span>{{ t('search.parent') }}</span>
+                    <input type="text" name="parent" value="{{ selected_parent }}" placeholder="{{ t('search.parent_placeholder') }}">
+                </label>
+                <label>
+                    <span>{{ t('search.sort') }}</span>
+                    <select name="sort">
+                        <option value="newest"{% if sort != "oldest" %} selected{% endif %}>{{ t('search.sort_newest') }}</option>
+                        <option value="oldest"{% if sort == "oldest" %} selected{% endif %}>{{ t('search.sort_oldest') }}</option>
+                    </select>
+                </label>
+            </div>
+        </details>
+        {% endif %}
     </form>
 
-    {% if query %}
-    <nav class="search-type-tabs" aria-label="Filter search results">
-        <a href="{{ url('/search?q=' + query_escaped) }}" class="search-type-tab{% if not search_type or search_type == 'all' %} is-active{% endif %}">All</a>
-        <a href="{{ url('/search?q=' + query_escaped + '&type=page') }}" class="search-type-tab{% if search_type == 'page' %} is-active{% endif %}">Docs &amp; Pages</a>
-        <a href="{{ url('/search?q=' + query_escaped + '&type=post') }}" class="search-type-tab{% if search_type == 'post' %} is-active{% endif %}">{{ site.posts_archive_label|default:"Blog" }}</a>
+    {% if has_criteria or query %}
+    <nav class="search-type-tabs" aria-label="{{ t('search.filters') }}">
+        <a href="{{ url('/search?q=' + query_escaped) }}" class="search-type-tab{% if not scope or scope == 'all' %} is-active{% endif %}">{{ t('search.all') }}</a>
+        <a href="{{ url('/search?q=' + query_escaped + '&scope=post') }}" class="search-type-tab{% if scope == 'post' %} is-active{% endif %}">{{ t('search.posts') }}</a>
+        <a href="{{ url('/search?q=' + query_escaped + '&scope=page') }}" class="search-type-tab{% if scope == 'page' %} is-active{% endif %}">{{ t('search.pages') }}</a>
+        {% for s in searchable_sources %}
+        <a href="{{ s.search_url }}" class="search-type-tab{% if active_source and active_source.slug == s.slug %} is-active{% endif %}">{{ s.name }}</a>
+        {% endfor %}
     </nav>
     {% endif %}
 
-    {% if posts %}
-        <div class="post-grid">
-            {% for post in posts %}
-            <article class="post-card">
-                <p class="card-kicker">
-                    {% if post.post_type == "page" %}
-                        {% if post.slug == "docs" or post.slug|slice:":5" == "docs/" %}Documentation{% else %}Page{% endif %}
-                    {% else %}
-                        {{ site.posts_archive_label|default:"Blog" }}
+    {% if active_source %}
+        <section class="search-source-section">
+            {% if source_items %}
+                <div class="post-grid">
+                    {% for item in source_items %}
+                    <article class="post-card">
+                        <p class="card-kicker">{{ active_source.name }}{% if item.group %} · {{ item.group }}{% endif %}</p>
+                        <h2><a href="{{ item.url }}">{{ item.title }}</a></h2>
+                        {% if item.search_snippet %}
+                            <p>{{ item.search_snippet }}</p>
+                        {% elif item.excerpt %}
+                            <p>{{ item.excerpt }}</p>
+                        {% endif %}
+                    </article>
+                    {% endfor %}
+                </div>
+                {% include "../partials/pagination.html" %}
+            {% elif query %}
+                <div class="empty-panel">
+                    <h2>{{ t('search.no_results', 'query', query) }}</h2>
+                    <p>{{ t('search.no_results_hint') }}</p>
+                </div>
+            {% endif %}
+        </section>
+    {% else %}
+        {% if posts %}
+            <div class="post-grid">
+                {% for post in posts %}
+                <article class="post-card">
+                    <p class="card-kicker">
+                        {% if post.post_type == "page" %}{{ t('search.page') }}{% else %}{{ t('search.posts') }}{% endif %}
+                    </p>
+                    <h2>
+                        {% if post.post_type == "page" %}<span class="search-result-badge">{{ t('search.page') }}</span>{% endif %}
+                        <a href="{{ post.url }}">{{ post.title }}</a>
+                    </h2>
+                    {% if post.search_snippet %}
+                        <p>{{ post.search_snippet }}</p>
+                    {% elif post.excerpt %}
+                        <p>{{ post.excerpt }}</p>
+                    {% elif post.body_text %}
+                        <p>{{ post.body_text|excerpt:160 }}</p>
                     {% endif %}
-                </p>
-                <h2>
-                    {% if post.post_type == "page" %}<span class="search-result-badge">Page</span>{% endif %}
-                    <a href="{{ post.url }}">{{ post.title }}</a>
-                </h2>
-                {% if post.excerpt %}
-                    <p>{{ post.excerpt }}</p>
-                {% elif post.body_text %}
-                    <p>{{ post.body_text|excerpt:160 }}</p>
-                {% endif %}
-                {% if post.post_type != "page" and post.date %}<time datetime="{{ post.published_at }}">{{ post.date }}</time>{% endif %}
-            </article>
+                    {% if post.post_type != "page" and post.date %}<time datetime="{{ post.published_at }}">{{ post.date }}</time>{% endif %}
+                </article>
+                {% endfor %}
+            </div>
+            {% include "../partials/pagination.html" %}
+        {% endif %}
+
+        {% if source_results %}
+        <section class="search-federated" aria-label="{{ t('search.sources') }}">
+            <div class="search-federated__head">
+                <p class="section-kicker">{{ t('search.sources') }}</p>
+            </div>
+            {% for group in source_results %}
+            <div class="search-federated__group">
+                <div class="docs-section-block__head">
+                    <h2>{{ group.source.name }}</h2>
+                    {% if group.has_more %}
+                        <a class="code-band__cta" href="{{ group.more_url }}">{{ t('search.more_source', 'name', group.source.name) }}</a>
+                    {% endif %}
+                </div>
+                <div class="post-grid">
+                    {% for item in group.items %}
+                    <article class="post-card">
+                        <p class="card-kicker">{{ group.source.name }}{% if item.group %} · {{ item.group }}{% endif %}</p>
+                        <h3><a href="{{ item.url }}">{{ item.title }}</a></h3>
+                        {% if item.search_snippet %}
+                            <p>{{ item.search_snippet }}</p>
+                        {% elif item.excerpt %}
+                            <p>{{ item.excerpt }}</p>
+                        {% endif %}
+                    </article>
+                    {% endfor %}
+                </div>
+            </div>
             {% endfor %}
-        </div>
-        {% include "../partials/pagination.html" %}
-    {% elif query %}
-        <div class="empty-panel">
-            <h2>No matches found</h2>
-            <p>Try another keyword or browse the <a href="{{ url('/docs') }}">documentation</a>.</p>
-        </div>
+        </section>
+        {% endif %}
+
+        {% if not posts and not source_results and query %}
+            <div class="empty-panel">
+                <h2>{{ t('search.no_results', 'query', query) }}</h2>
+                <p>{{ t('search.no_results_hint') }}</p>
+            </div>
+        {% endif %}
     {% endif %}
 </section>
 {% endblock %}

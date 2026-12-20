@@ -8,7 +8,7 @@
         {% if post.categories %}
             <p class="section-kicker">{% for c in post.categories %}<a href="{{ c.url }}">{{ c.name }}</a>{% if not forloop.Last %} · {% endif %}{% endfor %}</p>
         {% else %}
-            <p class="section-kicker">{{ site.posts_archive_label|default:"Blog" }}</p>
+            <p class="section-kicker">{{ t('nav.blog') }}</p>
         {% endif %}
         <h1>{{ post.title }}</h1>
         <div class="content-meta">
@@ -19,7 +19,7 @@
                 <time datetime="{{ post.published_at }}">{{ post.date }}</time>
             {% endif %}
             {% if post.markdown_url %}
-                <a class="meta-pill" href="{{ post.markdown_url }}" title="View clean Markdown output">.md</a>
+                <a class="meta-pill" href="{{ post.markdown_url }}" title="{{ t('article.md_title') }}">.md</a>
             {% endif %}
         </div>
     </header>
@@ -35,9 +35,9 @@
     </div>
 
     {% if post.tags %}
-    <nav class="tag-list" aria-label="Tags">
-        {% for t in post.tags %}
-            <a href="{{ t.url }}">#{{ t.name }}</a>
+    <nav class="tag-list" aria-label="{{ t('article.tags') }}">
+        {% for tg in post.tags %}
+            <a href="{{ tg.url }}">#{{ tg.name }}</a>
         {% endfor %}
     </nav>
     {% endif %}

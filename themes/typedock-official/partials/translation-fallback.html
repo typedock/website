@@ -1,0 +1,8 @@
+{% if is_fallback %}
+<aside class="translation-fallback" role="note">
+    <div class="translation-fallback__inner">
+        <p>{{ t('language.fallback_notice', 'locale', fallback_from) }}</p>
+        <a class="meta-pill" href="{{ fallback_url }}">{{ t('language.fallback_original') }}</a>
+    </div>
+</aside>
+{% endif %}

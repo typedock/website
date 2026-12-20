@@ -4,20 +4,27 @@
     </a>
 
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
-        <span class="sr-only">Menu</span>
+        <span class="sr-only">{{ t('header.menu') }}</span>
         <span></span>
         <span></span>
     </button>
 
-    <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+    <nav class="site-nav" id="site-nav" aria-label="{{ t('nav.primary') }}">
         {% for item in menu("header") %}
-            <a href="{{ item.url }}" class="{{ item.css_class }}">{{ item.label }}</a>
+            <a href="{% if item.url == url('/docs') %}{{ url_for_locale('en', '/docs') }}{% else %}{{ item.url }}{% endif %}" class="{{ item.css_class }}"{% if item.url|slice:":4" == "http" %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ item.label }}</a>
         {% empty %}
-            <a href="{{ url(theme_setting('links.docs_url', '/docs')) }}">Docs</a>
-            <a href="{{ url('/' + site.posts_archive_slug) }}">{{ site.posts_archive_label|default:'Blog' }}</a>
-            <a href="{{ theme_setting('links.releases_url', 'https://github.com/typedock/typedock/releases') }}">Releases</a>
+            <a href="{{ url_for_locale('en', theme_setting('links.docs_url', '/docs')) }}">{{ t('nav.docs') }}</a>
+            {% if site.locale == "ja" %}
+            <a href="{{ theme_setting('links.ja_guide_url', 'https://guide-ja.typedock.site') }}" target="_blank" rel="noopener noreferrer">{{ t('nav.ja_guide') }}</a>
+            {% endif %}
+            <a href="{{ url('/' + site.posts_archive_slug) }}">{{ t('nav.blog') }}</a>
+            <a href="{{ url('/search') }}">{{ t('nav.search') }}</a>
+            <a href="{{ theme_setting('links.github_url', 'https://github.com/typedock/typedock') }}" target="_blank" rel="noopener noreferrer">{{ t('nav.github') }}</a>
         {% endfor %}
     </nav>
 
-    <a class="header-action" href="{{ theme_setting('links.github_url', 'https://github.com/typedock/typedock') }}">View on GitHub</a>
+    <div class="header-tools">
+        {{ component("language_switcher") }}
+        <a class="header-action" href="{{ url(theme_setting('links.download_url', '/download')) }}">{{ t('header.download', 'version', theme_setting('releases.latest_version', '0.7.0')) }}</a>
+    </div>
 </div>

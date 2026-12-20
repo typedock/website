@@ -3,11 +3,11 @@
     {% for post in posts %}
     <article class="post-card">
         {% if post.thumbnail %}
-            <a class="post-card__media" href="{{ post.url }}" aria-label="Read {{ post.title }}">
+            <a class="post-card__media" href="{{ post.url }}" aria-label="{{ t('article.read_title', 'title', post.title) }}">
                 <img src="{{ post.thumbnail }}" alt="{{ post.title }}" loading="lazy">
             </a>
         {% endif %}
-        <p class="card-kicker">Release</p>
+        <p class="card-kicker">{{ t('article.release_kicker') }}</p>
         <h3><a href="{{ post.url }}">{{ post.title }}</a></h3>
         {% if post.excerpt %}
             <p>{{ post.excerpt }}</p>
@@ -18,9 +18,22 @@
     </article>
     {% endfor %}
 </div>
+{% elif site.locale == "ja" %}
+<div class="ja-guide-callout">
+    <div class="ja-guide-callout__copy">
+        <p class="card-kicker">{{ t('ja_guide.banner_kicker') }}</p>
+        <h3>{{ t('ja_guide.banner_title') }}</h3>
+        <p>{{ t('ja_guide.banner_desc') }}</p>
+    </div>
+    <div class="ja-guide-callout__actions">
+        <a class="button button--primary" href="https://guide-ja.typedock.site" target="_blank" rel="noopener noreferrer">{{ t('ja_guide.cta_all') }}</a>
+        <a class="button button--secondary" href="https://guide-ja.typedock.site/posts/install-typedock-on-xserver" target="_blank" rel="noopener noreferrer">{{ t('ja_guide.cta_xserver') }}</a>
+        <a class="button button--secondary" href="/blog">{{ t('ja_guide.cta_en_blog') }}</a>
+    </div>
+</div>
 {% else %}
 <div class="empty-panel">
-    <h2>Notes coming soon</h2>
-    <p>Release engineering notes and architecture deep dives will appear here.</p>
+    <h2>{{ t('archive.empty_yet') }}</h2>
+    <p>{{ t('archive.empty_desc') }}</p>
 </div>
 {% endif %}

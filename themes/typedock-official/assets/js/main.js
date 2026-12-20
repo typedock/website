@@ -93,6 +93,10 @@
   }
 
   // Copy helper
+  const isJa = (document.documentElement.lang || '').toLowerCase().startsWith('ja')
+  const copyLabel = isJa ? 'コピー' : 'Copy'
+  const copiedLabel = isJa ? 'コピー済み' : 'Copied'
+
   const bindCopy = (btn, getText) => {
     btn.addEventListener('click', async () => {
       const text = getText().trim()
@@ -100,7 +104,7 @@
       try {
         await navigator.clipboard.writeText(text)
         const prev = btn.textContent
-        btn.textContent = 'Copied'
+        btn.textContent = copiedLabel
         btn.classList.add('is-copied')
         setTimeout(() => {
           btn.textContent = prev
@@ -112,11 +116,57 @@
     })
   }
 
-  // Bind explicit data-copy buttons (e.g. Docker one-liner card)
+  // Bind explicit data-copy buttons (e.g. Docker / VPS / Local cards)
   document.querySelectorAll('[data-copy-target]').forEach((btn) => {
     const target = document.getElementById(btn.getAttribute('data-copy-target'))
     if (target) {
       bindCopy(btn, () => target.textContent || '')
+    }
+  })
+
+  // Accessible environment tabs on /download (supports #shared, #vps, #docker, #local)
+  document.querySelectorAll('[data-download-tabs]').forEach((root) => {
+    const tabs = Array.from(root.querySelectorAll('[data-tab-target]'))
+    const panels = Array.from(root.querySelectorAll('[data-tab-panel]'))
+    if (tabs.length === 0 || panels.length === 0) return
+
+    const activate = (key, updateHash) => {
+      let matched = false
+      tabs.forEach((tab) => {
+        const active = tab.getAttribute('data-tab-target') === key
+        if (active) matched = true
+        tab.classList.toggle('is-active', active)
+        tab.setAttribute('aria-selected', active ? 'true' : 'false')
+        tab.setAttribute('tabindex', active ? '0' : '-1')
+      })
+      if (!matched) return
+      panels.forEach((panel) => {
+        const active = panel.getAttribute('data-tab-panel') === key
+        panel.classList.toggle('is-active', active)
+        panel.hidden = !active
+      })
+      if (updateHash && window.history && window.history.replaceState) {
+        window.history.replaceState(null, '', `#${key}`)
+      }
+    }
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => {
+        activate(tab.getAttribute('data-tab-target'), true)
+      })
+      tab.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault()
+          const next = e.key === 'ArrowRight' ? (idx + 1) % tabs.length : (idx - 1 + tabs.length) % tabs.length
+          tabs[next].focus()
+          activate(tabs[next].getAttribute('data-tab-target'), true)
+        }
+      })
+    })
+
+    const initialHash = (window.location.hash || '').replace(/^#/, '')
+    if (initialHash && tabs.some((t) => t.getAttribute('data-tab-target') === initialHash)) {
+      activate(initialHash, false)
     }
   })
 
@@ -131,7 +181,7 @@
     const btn = document.createElement('button')
     btn.type = 'button'
     btn.className = 'copy-btn'
-    btn.textContent = 'Copy'
+    btn.textContent = copyLabel
     btn.setAttribute('aria-label', 'Copy code snippet')
     wrap.appendChild(btn)
     bindCopy(btn, () => pre.textContent || '')

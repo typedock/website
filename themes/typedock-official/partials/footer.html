@@ -3,25 +3,27 @@
         <a href="{{ url('/') }}" aria-label="{{ site.name }} home">
             <img src="{{ asset('img/typedock_logo_white.svg') }}" alt="{{ site.name }}">
         </a>
-        <p>Single-binary Go CMS for shared hosting and Docker — AI-made declarative themes, sandboxed plugins, and minimal-maintenance security.</p>
+        <p>{{ t('footer.description') }}</p>
     </div>
 
     <nav class="footer-nav" aria-label="Footer navigation">
         {% for item in menu("footer") %}
-            <a href="{{ item.url }}">{{ item.label }}</a>
+            <a href="{% if item.url == url('/docs') %}{{ url_for_locale('en', '/docs') }}{% else %}{{ item.url }}{% endif %}"{% if item.url|slice:":4" == "http" %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ item.label }}</a>
         {% empty %}
-            <a href="{{ url(theme_setting('links.docs_url', '/docs')) }}">Docs</a>
-            <a href="{{ url('/' + site.posts_archive_slug) }}">{{ site.posts_archive_label|default:'Blog' }}</a>
-            <a href="{{ url('/search') }}">Search</a>
-            <a href="{{ theme_setting('links.github_url', 'https://github.com/typedock/typedock') }}">GitHub</a>
-            <a href="{{ theme_setting('links.releases_url', 'https://github.com/typedock/typedock/releases') }}">Releases</a>
-            <a href="{{ url('/feed') }}">RSS</a>
+            <a href="{{ url(theme_setting('links.download_url', '/download')) }}">{{ t('nav.download') }}</a>
+            <a href="{{ url_for_locale('en', theme_setting('links.docs_url', '/docs')) }}">{{ t('nav.docs') }}</a>
+            <a href="{{ url('/' + site.posts_archive_slug) }}">{{ t('nav.blog') }}</a>
+            <a href="{{ url('/search') }}">{{ t('nav.search') }}</a>
+            <a href="{{ theme_setting('links.github_url', 'https://github.com/typedock/typedock') }}" target="_blank" rel="noopener noreferrer">{{ t('nav.github') }}</a>
+            <a href="{{ theme_setting('links.releases_url', 'https://github.com/typedock/typedock/releases') }}" target="_blank" rel="noopener noreferrer">{{ t('nav.releases') }}</a>
+            <a href="{{ theme_setting('links.ja_guide_url', 'https://guide-ja.typedock.site') }}" target="_blank" rel="noopener noreferrer">{{ t('nav.ja_guide') }}</a>
+            <a href="{{ url('/feed') }}">{{ t('nav.rss') }}</a>
         {% endfor %}
     </nav>
 
     <div class="footer-meta">
-        <p>Apache 2.0 Open Source</p>
-        <p>Powered by TypeDock v0.3 (Go)</p>
+        <p>{{ t('footer.license') }}</p>
+        <p>{{ t('footer.credit', 'version', theme_setting('releases.latest_version', '0.7.0')) }}</p>
         <div class="footer-extra">{{ slot("footer_extra") }}</div>
     </div>
 </div>

@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+{% block title %}{{ t('download.meta_title', 'version', theme_setting('releases.latest_version', '0.7.0')) }}{% endblock %}
+{% block description %}{{ t('download.meta_description', 'version', theme_setting('releases.latest_version', '0.7.0')) }}{% endblock %}
+{% block content %}
+{% with ver=theme_setting('releases.latest_version', '0.7.0') %}
+<section class="download-shell">
+    {% include "../partials/breadcrumb.html" %}
+
+    <header class="content-header download-header">
+        <p class="section-kicker">{{ t('download.kicker', 'version', ver) }}</p>
+        <h1>{{ t('download.heading', 'version', ver) }}</h1>
+        <p class="download-lede">{{ t('download.lede') }}</p>
+    </header>
+
+    <aside class="download-notice" role="note">
+        <p>{{ t('download.diff_notice') }}</p>
+    </aside>
+
+    <div class="download-tabs-wrap" data-download-tabs>
+        <div class="download-tabs" role="tablist" aria-label="{{ t('download.heading', 'version', ver) }}">
+            <button type="button" class="download-tab is-active" role="tab" id="tab-shared" aria-selected="true" aria-controls="panel-shared" data-tab-target="shared">
+                <span>{{ t('download.tab_shared') }}</span>
+                <em class="download-tab__badge">{{ t('download.recommended') }}</em>
+            </button>
+            <button type="button" class="download-tab" role="tab" id="tab-vps" aria-selected="false" aria-controls="panel-vps" data-tab-target="vps">
+                <span>{{ t('download.tab_vps') }}</span>
+            </button>
+            <button type="button" class="download-tab" role="tab" id="tab-docker" aria-selected="false" aria-controls="panel-docker" data-tab-target="docker">
+                <span>{{ t('download.tab_docker') }}</span>
+            </button>
+            <button type="button" class="download-tab" role="tab" id="tab-local" aria-selected="false" aria-controls="panel-local" data-tab-target="local">
+                <span>{{ t('download.tab_local') }}</span>
+            </button>
+        </div>
+
+        <!-- Panel 1: Shared Hosting -->
+        <section class="download-panel is-active" role="tabpanel" id="panel-shared" aria-labelledby="tab-shared" data-tab-panel="shared">
+            <div class="download-panel__grid">
+                <div class="download-panel__main">
+                    <h2>{{ t('download.shared_title') }}</h2>
+                    <p>{{ t('download.shared_desc') }}</p>
+
+                    <div class="download-primary-box">
+                        <a class="button button--primary button--lg" href="https://github.com/typedock/typedock/releases/download/v{{ ver }}/typedock-fcgi_{{ ver }}_linux_amd64.zip">
+                            {{ t('download.shared_primary_btn') }}
+                        </a>
+                        <code class="download-filename">typedock-fcgi_{{ ver }}_linux_amd64.zip</code>
+                    </div>
+
+                    <div class="download-alt-group">
+                        <p class="download-alt-label">{{ t('download.shared_ssh_note') }}</p>
+                        <div class="download-pill-links">
+                            <a class="meta-pill" href="https://github.com/typedock/typedock/releases/download/v{{ ver }}/typedock-fcgi_{{ ver }}_linux_amd64.tar.gz">typedock-fcgi_{{ ver }}_linux_amd64.tar.gz</a>
+                        </div>
+                    </div>
+
+                    <div class="download-alt-group">
+                        <p class="download-alt-label">{{ t('download.shared_other_arch') }}</p>
+                        <div class="download-pill-links">
+                            <a class="meta-pill" href="https://github.com/typedock/typedock/releases/download/v{{ ver }}/typedock-fcgi_{{ ver }}_freebsd_amd64.zip">FreeBSD amd64 (.zip)</a>
+                            <a class="meta-pill" href="https://github.com/typedock/typedock/releases/download/v{{ ver }}/typedock-fcgi_{{ ver }}_freebsd_amd64.tar.gz">FreeBSD amd64 (.tar.gz)</a>
+                            <a class="meta-pill" href="https://github.com/typedock/typedock/releases/download/v{{ ver }}/typedock-fcgi_{{ ver }}_linux_arm64.zip">Linux arm64 (.zip)</a>
+                            <a class="meta-pill" href="https://github.com/typedock/typedock/releases/download/v{{ ver }}/typedock-fcgi_{{ ver }}_linux_arm64.tar.gz">Linux arm64 (.tar.gz)</a>
+                        </div>
+                    </div>
+
+                    {% if site.locale == "ja" %}
+                    <div class="download-ja-tip">
+                        <strong>エックスサーバーをご利用の方へ</strong>
+                        <p>ファイルマネージャーからのアップロードから初期設定までの具体的な手順を日本語で解説しています。</p>
+                        <a class="code-band__cta" href="{{ theme_setting('links.ja_guide_url', 'https://guide-ja.typedock.site') }}/posts/install-typedock-on-xserver" target="_blank" rel="noopener noreferrer">{{ t('ja_guide.cta_xserver') }}</a>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="download-panel__steps">
+                    <h3>{{ t('download.shared_steps_title') }}</h3>
+                    <ol class="download-step-list">
+                        <li>{{ t('download.shared_step1', 'version', ver) }}</li>
+                        <li>{{ t('download.shared_step2') }}</li>
+                        <li>{{ t('download.shared_step3') }}</li>
+                        <li>{{ t('download.shared_step4') }}</li>
+                    </ol>
+                </div>
+            </div>
+        </section>
+
+        <!-- Panel 2: VPS / Linux Standalone -->
+        <section class="download-panel" role="tabpanel" id="panel-vps" aria-labelledby="tab-vps" data-tab-panel="vps" hidden>
+            <div class="download-panel__grid">
+                <div class="download-panel__main">
+                    <h2>{{ t('download.vps_title') }}</h2>
+                    <p>{{ t('download.vps_desc') }}</p>
+
+                    <div class="download-primary-box">
+                        <a class="button button--primary button--lg" href="https://github.com/typedock/typedock/releases/download/v{{ ver }}/typedock_{{ ver }}_linux_amd64.tar.gz">
+                            {{ t('download.vps_primary_btn') }}
+                        </a>
+                        <code class="download-filename">typedock_{{ ver }}_linux_amd64.tar.gz</code>
+                    </div>
+
+                    <div class="download-alt-group">
+                        <p class="download-alt-label">{{ t('download.vps_other_arch') }}</p>
+                        <div class="download-pill-links">
+                            <a class="meta-pill" href="https://github.com/typedock/typedock/releases/download/v{{ ver }}/typedock_{{ ver }}_linux_arm64.tar.gz">Linux arm64 (.tar.gz)</a>
+                            <a class="meta-pill" href="https://github.com/typedock/typedock/releases/download/v{{ ver }}/typedock_{{ ver }}_freebsd_amd64.tar.gz">FreeBSD amd64 (.tar.gz)</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="download-panel__steps">
+                    <h3>{{ t('download.vps_steps_title') }}</h3>
+                    <div class="docker-card">
+                        <div class="docker-card__head">
+                            <span class="docker-card__title">Linux amd64</span>
+                            <button type="button" class="copy-btn" data-copy-target="vps-install-cmd">{{ t('home.copy') }}</button>
+                        </div>
+                        <pre><code id="vps-install-cmd">mkdir -p /opt/typedock && cd /opt/typedock
+curl -fL https://github.com/typedock/typedock/releases/download/v{{ ver }}/typedock_{{ ver }}_linux_amd64.tar.gz | tar -xz
+./typedock -http :8080</code></pre>
+                    </div>
+                    <p class="download-step-note">{{ t('download.vps_step_note') }}</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Panel 3: Docker -->
+        <section class="download-panel" role="tabpanel" id="panel-docker" aria-labelledby="tab-docker" data-tab-panel="docker" hidden>
+            <div class="download-panel__grid download-panel__grid--wide">
+                <div class="download-panel__main">
+                    <h2>{{ t('download.docker_title') }}</h2>
+                    <p>{{ t('download.docker_desc') }}</p>
+                    <p class="download-alt-label">{{ t('download.docker_tag_note') }} <code>ghcr.io/typedock/typedock:v{{ ver }}</code></p>
+                </div>
+
+                <div class="download-panel__steps">
+                    <div class="docker-card">
+                        <div class="docker-card__head">
+                            <span class="docker-card__title">Docker · v{{ ver }}</span>
+                            <button type="button" class="copy-btn" data-copy-target="dl-docker-cmd">{{ t('home.copy') }}</button>
+                        </div>
+                        <pre><code id="dl-docker-cmd">docker run -d \
+  --name typedock \
+  -p 8080:8080 \
+  -v typedock_storage:/app/storage \
+  -v typedock_uploads:/app/public/uploads \
+  -e APP_URL=https://example.com \
+  -e TYPEDOCK_SITE_NAME="My Site" \
+  -e TYPEDOCK_ADMIN_EMAIL=admin@example.com \
+  -e TYPEDOCK_ADMIN_PASSWORD=change-me-in-production \
+  ghcr.io/typedock/typedock:v{{ ver }}</code></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Panel 4: Local Trial -->
+        <section class="download-panel" role="tabpanel" id="panel-local" aria-labelledby="tab-local" data-tab-panel="local" hidden>
+            <div class="download-panel__grid">
+                <div class="download-panel__main">
+                    <h2>{{ t('download.local_title') }}</h2>
+                    <p>{{ t('download.local_desc') }}</p>
+
+                    <div class="download-local-cards">
+                        <a class="download-local-card" href="https://github.com/typedock/typedock/releases/download/v{{ ver }}/typedock_{{ ver }}_darwin_arm64.tar.gz">
+                            <strong>{{ t('download.local_mac_arm') }}</strong>
+                            <code>typedock_{{ ver }}_darwin_arm64.tar.gz</code>
+                        </a>
+                        <a class="download-local-card" href="https://github.com/typedock/typedock/releases/download/v{{ ver }}/typedock_{{ ver }}_darwin_amd64.tar.gz">
+                            <strong>{{ t('download.local_mac_intel') }}</strong>
+                            <code>typedock_{{ ver }}_darwin_amd64.tar.gz</code>
+                        </a>
+                        <a class="download-local-card" href="https://github.com/typedock/typedock/releases/download/v{{ ver }}/typedock_{{ ver }}_windows_amd64.zip">
+                            <strong>{{ t('download.local_win') }}</strong>
+                            <code>typedock_{{ ver }}_windows_amd64.zip</code>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="download-panel__steps">
+                    <h3>{{ t('download.local_steps_title') }}</h3>
+                    <div class="docker-card">
+                        <div class="docker-card__head">
+                            <span class="docker-card__title">macOS / Linux</span>
+                            <button type="button" class="copy-btn" data-copy-target="local-run-cmd">{{ t('home.copy') }}</button>
+                        </div>
+                        <pre><code id="local-run-cmd">mkdir typedock-trial && cd typedock-trial
+tar -xzf ~/Downloads/typedock_{{ ver }}_darwin_arm64.tar.gz
+./typedock -http 127.0.0.1:8080</code></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <section class="download-verify" aria-labelledby="verify-title">
+        <div class="download-verify__copy">
+            <h2 id="verify-title">{{ t('download.verify_title') }}</h2>
+            <p>{{ t('download.verify_desc') }}</p>
+            <div class="download-pill-links">
+                <a class="meta-pill" href="https://github.com/typedock/typedock/releases/download/v{{ ver }}/checksums.txt">checksums.txt</a>
+                <a class="meta-pill" href="https://github.com/typedock/typedock/releases/download/v{{ ver }}/checksums.txt.sig">checksums.txt.sig</a>
+            </div>
+        </div>
+        <div class="download-verify__links">
+            <a class="code-band__cta" href="{{ theme_setting('links.releases_url', 'https://github.com/typedock/typedock/releases') }}/tag/v{{ ver }}" target="_blank" rel="noopener noreferrer">{{ t('download.all_releases') }}</a>
+            <a class="code-band__cta" href="{{ url_for_locale('en', '/docs/getting-started/deployment') }}">{{ t('download.deploy_guide') }}</a>
+        </div>
+    </section>
+
+    {% if page and page.rendered_body %}
+    <div class="entry-content download-extra-body">
+        {{ page.rendered_body|safe }}
+    </div>
+    {% endif %}
+</section>
+{% endwith %}
+{% endblock %}

@@ -4,26 +4,40 @@
 <section class="listing-shell">
     {% include "../partials/breadcrumb.html" %}
     <header class="content-header">
-        <p class="section-kicker">Project notes</p>
-        <h1>{{ archive_title|default:site.posts_archive_label }}</h1>
+        <p class="section-kicker">{{ t('archive.kicker') }}</p>
+        <h1>{{ archive_title|default:t('nav.blog') }}</h1>
         {% if archive_description %}<p>{{ archive_description }}</p>{% endif %}
     </header>
 
     {% if not posts %}
-        <div class="empty-panel">
-            <h2>No posts yet</h2>
-            <p>Release notes and architecture updates will appear here soon.</p>
+        {% if site.locale == "ja" %}
+        <div class="ja-guide-callout">
+            <div class="ja-guide-callout__copy">
+                <p class="card-kicker">{{ t('ja_guide.banner_kicker') }}</p>
+                <h2>{{ t('archive.empty_yet') }}</h2>
+                <p>{{ t('archive.empty_desc') }}</p>
+            </div>
+            <div class="ja-guide-callout__actions">
+                <a class="button button--primary" href="{{ theme_setting('links.ja_guide_url', 'https://guide-ja.typedock.site') }}" target="_blank" rel="noopener noreferrer">{{ t('ja_guide.cta_all') }}</a>
+                <a class="button button--secondary" href="{{ url_for_locale('en', '/' + site.posts_archive_slug) }}">{{ t('ja_guide.cta_en_blog') }}</a>
+            </div>
         </div>
+        {% else %}
+        <div class="empty-panel">
+            <h2>{{ t('archive.empty_yet') }}</h2>
+            <p>{{ t('archive.empty_desc') }}</p>
+        </div>
+        {% endif %}
     {% else %}
         <div class="post-grid">
             {% for post in posts %}
             <article class="post-card">
                 {% if post.thumbnail %}
-                    <a class="post-card__media" href="{{ post.url }}" aria-label="Read {{ post.title }}">
+                    <a class="post-card__media" href="{{ post.url }}" aria-label="{{ t('article.read_title', 'title', post.title) }}">
                         <img src="{{ post.thumbnail }}" alt="{{ post.title }}" loading="lazy">
                     </a>
                 {% endif %}
-                <p class="card-kicker">{{ site.posts_archive_label|default:"Blog" }}</p>
+                <p class="card-kicker">{{ t('nav.blog') }}</p>
                 <h2><a href="{{ post.url }}">{{ post.title }}</a></h2>
                 {% if post.excerpt %}
                     <p>{{ post.excerpt }}</p>

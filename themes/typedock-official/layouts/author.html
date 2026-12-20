@@ -7,7 +7,7 @@
             <img src="{{ author.avatar_url }}" alt="{{ author.name }}">
         {% endif %}
         <div>
-            <p class="section-kicker">Author</p>
+            <p class="section-kicker">{{ t('article.author_kicker') }}</p>
             <h1>{{ author.name }}</h1>
             {% if author.bio %}<p>{{ author.bio }}</p>{% endif %}
         </div>
@@ -15,14 +15,14 @@
 
     {% if not posts %}
         <div class="empty-panel">
-            <h2>No posts published yet</h2>
-            <p>Articles by {{ author.name }} will appear here.</p>
+            <h2>{{ t('archive.empty_yet') }}</h2>
+            <p>{{ t('article.author_empty', 'name', author.name) }}</p>
         </div>
     {% else %}
         <div class="post-grid">
             {% for post in posts %}
             <article class="post-card">
-                <p class="card-kicker">{{ site.posts_archive_label|default:"Blog" }}</p>
+                <p class="card-kicker">{{ t('nav.blog') }}</p>
                 <h2><a href="{{ post.url }}">{{ post.title }}</a></h2>
                 {% if post.excerpt %}
                     <p>{{ post.excerpt }}</p>
