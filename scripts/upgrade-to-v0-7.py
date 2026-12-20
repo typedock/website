@@ -281,11 +281,11 @@ def upgrade_to_v0_7(conn: sqlite3.Connection, version: str = DEFAULT_VERSION) ->
         slug="download",
         locale="en",
         title=f"Download TypeDock v{version}",
-        excerpt="Pick the right TypeDock archive for shared hosting (FastCGI/CGI zip), Linux/FreeBSD VPS, Docker, or macOS/Windows local trials.",
+        excerpt="Download TypeDock for Docker, Linux/FreeBSD/macOS/Windows standalone setups, or Apache FastCGI/CGI shared hosting.",
         template="page-download",
         translation_group_id=dl_group_id,
-        seo_title=f"Download TypeDock v{version} — Shared Hosting, VPS, Docker & Local",
-        meta_description=f"Download TypeDock v{version} for shared hosting (FastCGI/CGI zip), Linux/FreeBSD VPS, Docker, or macOS/Windows local trials — with quick install steps and signature verification.",
+        seo_title=f"Download TypeDock v{version} — Docker, Standalone Binary & Shared Hosting",
+        meta_description=f"Download TypeDock v{version} for Docker, Linux/FreeBSD/macOS/Windows standalone setups, or FastCGI/CGI shared hosting — aligned with the Deployment Guide.",
         author_id=author_id,
     )
     upsert_localized_page(
@@ -293,11 +293,11 @@ def upgrade_to_v0_7(conn: sqlite3.Connection, version: str = DEFAULT_VERSION) ->
         slug="download",
         locale="ja",
         title=f"TypeDock v{version} をダウンロード",
-        excerpt="共用サーバー（FastCGI/CGI版 zip）・VPS・Docker・手元PC（macOS/Windows）の環境別に最適なパッケージと導入手順を案内します。",
+        excerpt="Docker・単体バイナリ（VPS/ローカル）・共用サーバー（FastCGI/CGI）の環境別に最適なパッケージと導入手順を案内します。",
         template="page-download",
         translation_group_id=dl_group_id,
-        seo_title=f"TypeDock v{version} ダウンロード — 共用サーバー・VPS・Docker・ローカル",
-        meta_description=f"TypeDock v{version} の環境別ダウンロード。共用サーバー向けFastCGI版zip（エックスサーバー等）、Linux/FreeBSD VPS、Docker、macOS/Windowsローカル試用まで手順つきで案内します。",
+        seo_title=f"TypeDock v{version} ダウンロード — Docker・単体バイナリ・共用サーバー",
+        meta_description=f"TypeDock v{version} の環境別ダウンロード。Docker、VPS・ローカル向け単体バイナリ、共用サーバー向けFastCGI/CGI版まで導入ドキュメントに沿って案内します。",
         author_id=author_id,
     )
     print(f"  [ok] Paired EN '/download' & JA '/ja/download' pages (template=page-download)")

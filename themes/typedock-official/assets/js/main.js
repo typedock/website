@@ -164,7 +164,9 @@
       })
     })
 
-    const initialHash = (window.location.hash || '').replace(/^#/, '')
+    const hashAliases = { vps: 'standalone', local: 'standalone' }
+    const rawHash = (window.location.hash || '').replace(/^#/, '')
+    const initialHash = hashAliases[rawHash] || rawHash
     if (initialHash && tabs.some((t) => t.getAttribute('data-tab-target') === initialHash)) {
       activate(initialHash, false)
     }
